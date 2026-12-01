@@ -32,6 +32,7 @@ import dev.kevin.kevperle.domain.rules.Rules
 import dev.kevin.kevperle.domain.solver.Solver
 import dev.kevin.kevperle.domain.usecase.TodayUseCase
 import dev.kevin.kevperle.presentation.AppConfig
+import dev.kevin.kevperle.presentation.home.HomeViewModel
 import dev.kevin.kit.save.MemoryStore
 import dev.kevin.kit.ui.NoHaptics
 import dev.kevin.kit.ui.NoSounds
@@ -184,7 +185,8 @@ class AppJourneyTest {
         tap("accueil")
         waitTag("ecran-accueil")
         assertEquals(listOf(moves.first()), progress.run?.moves)
-        assertTrue(exists("jour"))
+        // Le défi du jour n'ouvre qu'après le niveau DAILY_FROM.
+        assertEquals(progress.level > HomeViewModel.DAILY_FROM, exists("jour"))
         tap("jouer")
         waitTag("ecran-partie")
         assertEquals(listOf(moves.first()), progress.run?.moves)
