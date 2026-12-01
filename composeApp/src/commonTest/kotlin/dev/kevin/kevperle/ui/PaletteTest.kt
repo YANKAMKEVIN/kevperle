@@ -2,7 +2,7 @@ package dev.kevin.kevperle.ui
 
 import androidx.compose.ui.graphics.Color
 import dev.kevin.kevperle.domain.model.Dest
-import dev.kevin.kevperle.ui.theme.GareColors
+import dev.kevin.kevperle.ui.theme.PerleColors
 import dev.kevin.kevperle.ui.theme.colors
 import dev.kevin.kevperle.ui.theme.glyph
 import kotlin.math.cbrt
@@ -55,15 +55,15 @@ class PaletteTest {
     fun `les textes ont un contraste suffisant sur leurs fonds`() {
         val pairs =
             listOf(
-                "encre sur papier" to (GareColors.Ink to GareColors.Paper),
-                "encre sur sable" to (GareColors.Ink to GareColors.Sand),
-                "encre sur sable fonce" to (GareColors.Ink to GareColors.SandDeep),
-                "encre sur jaune" to (GareColors.Ink to GareColors.Sun),
-                "encre douce sur papier" to (GareColors.InkSoft to GareColors.Paper),
-                "encre douce sur sable" to (GareColors.InkSoft to GareColors.Sand),
-                "encre douce sur sable fonce" to (GareColors.InkSoft to GareColors.SandDeep),
-                "blanc sur son contour de bouton" to (GareColors.White to GareColors.ActionDeep),
-                "blanc sur le voile" to (GareColors.White to Color(0xFF2A1608)),
+                "encre sur papier" to (PerleColors.Ink to PerleColors.Paper),
+                "encre sur sable" to (PerleColors.Ink to PerleColors.Sand),
+                "encre sur sable fonce" to (PerleColors.Ink to PerleColors.SandDeep),
+                "encre sur jaune" to (PerleColors.Ink to PerleColors.Sun),
+                "encre douce sur papier" to (PerleColors.InkSoft to PerleColors.Paper),
+                "encre douce sur sable" to (PerleColors.InkSoft to PerleColors.Sand),
+                "encre douce sur sable fonce" to (PerleColors.InkSoft to PerleColors.SandDeep),
+                "blanc sur son contour de bouton" to (PerleColors.White to PerleColors.ActionDeep),
+                "blanc sur le voile" to (PerleColors.White to Color(0xFF2A1608)),
             )
         pairs.forEach { (name, colors) ->
             val ratio = contrast(colors.first, colors.second)
@@ -75,7 +75,7 @@ class PaletteTest {
     fun `chaque pictogramme se lit sur sa couleur et sur sa pastille blanche`() {
         Dest.entries.forEach { dest ->
             val onColor = contrast(dest.glyph, dest.colors.main)
-            val onBadge = contrast(dest.colors.dark, GareColors.White)
+            val onBadge = contrast(dest.colors.dark, PerleColors.White)
             assertTrue(onColor >= GLYPH_CONTRAST, "$dest sur sa couleur : $onColor")
             assertTrue(onBadge >= GLYPH_CONTRAST, "$dest sur sa pastille : $onBadge")
         }
@@ -100,7 +100,7 @@ class PaletteTest {
     @Test
     fun `aucune destination ne ressemble a la couleur d'action`() {
         Dest.entries.forEach { dest ->
-            val d = distance(lab(rgb(dest.colors.main)), lab(rgb(GareColors.Action)))
+            val d = distance(lab(rgb(dest.colors.main)), lab(rgb(PerleColors.Action)))
             assertTrue(d >= MIN_DISTANCE, "$dest trop proche du turquoise ($d)")
         }
     }

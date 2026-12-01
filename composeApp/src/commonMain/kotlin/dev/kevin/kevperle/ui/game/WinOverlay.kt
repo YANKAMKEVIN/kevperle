@@ -51,7 +51,7 @@ import dev.kevin.kevperle.resources.win_praise_3
 import dev.kevin.kevperle.resources.win_unlock
 import dev.kevin.kevperle.ui.components.AppButton
 import dev.kevin.kevperle.ui.components.ButtonStyle
-import dev.kevin.kevperle.ui.components.GareIcons
+import dev.kevin.kevperle.ui.components.PerleIcons
 import dev.kevin.kevperle.ui.components.LocalAnimated
 import dev.kevin.kevperle.ui.components.MAX_STARS
 import dev.kevin.kevperle.ui.components.Mascot
@@ -63,8 +63,8 @@ import dev.kevin.kevperle.ui.text.label
 import dev.kevin.kevperle.ui.text.stageName
 import dev.kevin.kevperle.ui.text.victoryTitle
 import dev.kevin.kevperle.ui.theme.Dimens
-import dev.kevin.kevperle.ui.theme.GareColors
-import dev.kevin.kevperle.ui.theme.GareTheme
+import dev.kevin.kevperle.ui.theme.PerleColors
+import dev.kevin.kevperle.ui.theme.PerleTheme
 import dev.kevin.kevperle.ui.theme.Spacing
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.pluralStringResource
@@ -111,10 +111,10 @@ fun WinOverlay(
             ) {
                 OutlinedText(
                     stringResource(victoryTitle(overlay.title)),
-                    GareTheme.type.display,
-                    GareColors.Ink,
+                    PerleTheme.type.display,
+                    PerleColors.Ink,
                     Modifier.semantics { heading() },
-                    fill = Brush.verticalGradient(listOf(GareColors.White, GareColors.Sun)),
+                    fill = Brush.verticalGradient(listOf(PerleColors.White, PerleColors.Sun)),
                     outlineWidth = Dimens.titleOutline,
                 )
                 Mascot(Mood.CHEER, Modifier.size(min(Dimens.mascot, screen * MASCOT_SHARE)))
@@ -167,9 +167,9 @@ private fun Stars(
                 }
             }
             Icon(
-                GareIcons.Star,
+                PerleIcons.Star,
                 contentDescription = null,
-                tint = if (lit) GareColors.Sun else GareColors.White.copy(alpha = EMPTY_STAR),
+                tint = if (lit) PerleColors.Sun else PerleColors.White.copy(alpha = EMPTY_STAR),
                 modifier =
                     Modifier.size(starSize(i)).graphicsLayer {
                         scaleX = scale.value
@@ -193,7 +193,7 @@ private fun Rewards(overlay: Overlay.Won) {
                 else -> Res.string.win_praise_1
             },
         ),
-        style = GareTheme.type.bodyStrong,
+        style = PerleTheme.type.bodyStrong,
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -201,7 +201,7 @@ private fun Rewards(overlay: Overlay.Won) {
         overlay.chest >= 0 ->
             Text(
                 stringResource(Res.string.win_chest_open, stringResource(stageName(overlay.chest))),
-                style = GareTheme.type.body,
+                style = PerleTheme.type.body,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().testTag("coffre"),
             )
@@ -209,7 +209,7 @@ private fun Rewards(overlay: Overlay.Won) {
             ProgressPill((Campaign.STAGE - overlay.toChest) / Campaign.STAGE.toFloat(), Modifier.fillMaxWidth())
             Text(
                 pluralStringResource(Res.plurals.chest_in, overlay.toChest, overlay.toChest),
-                style = GareTheme.type.label,
+                style = PerleTheme.type.label,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -218,7 +218,7 @@ private fun Rewards(overlay: Overlay.Won) {
     overlay.unlocks?.let {
         Text(
             stringResource(Res.string.win_unlock, stringResource(it.label)),
-            style = GareTheme.type.body,
+            style = PerleTheme.type.body,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -226,7 +226,7 @@ private fun Rewards(overlay: Overlay.Won) {
     if (overlay.streak > 0) {
         Text(
             pluralStringResource(Res.plurals.streak, overlay.streak, overlay.streak),
-            style = GareTheme.type.body,
+            style = PerleTheme.type.body,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
         )

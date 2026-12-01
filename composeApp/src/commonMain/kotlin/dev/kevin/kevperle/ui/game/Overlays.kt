@@ -41,8 +41,8 @@ import dev.kevin.kevperle.ui.components.Mascot
 import dev.kevin.kevperle.ui.components.Mood
 import dev.kevin.kevperle.ui.components.Panel
 import dev.kevin.kevperle.ui.theme.Dimens
-import dev.kevin.kevperle.ui.theme.GareColors
-import dev.kevin.kevperle.ui.theme.GareTheme
+import dev.kevin.kevperle.ui.theme.PerleColors
+import dev.kevin.kevperle.ui.theme.PerleTheme
 import dev.kevin.kevperle.ui.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
@@ -56,7 +56,7 @@ fun Scrim(
     Box(
         modifier
             .fillMaxSize()
-            .background(GareColors.Scrim)
+            .background(PerleColors.Scrim)
             .pointerInput(onDismiss) { detectTapGestures { onDismiss?.invoke() } },
         content = content,
     )
@@ -75,13 +75,13 @@ fun PauseSheet(onEvent: (GameEvent) -> Unit) {
         ) {
             Text(
                 stringResource(Res.string.pause_title),
-                style = GareTheme.type.title,
+                style = PerleTheme.type.title,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().semantics { heading() },
             )
             Text(
                 stringResource(Res.string.pause_saved),
-                style = GareTheme.type.body,
+                style = PerleTheme.type.body,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s),
             )
@@ -131,13 +131,13 @@ fun LostOverlay(
             Panel(Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(if (stuck) Res.string.lost_stuck_title else Res.string.lost_quay_title),
-                    style = GareTheme.type.title,
+                    style = PerleTheme.type.title,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().semantics { heading() },
                 )
                 Text(
                     stringResource(if (stuck) Res.string.lost_stuck_text else Res.string.lost_quay_text),
-                    style = GareTheme.type.body,
+                    style = PerleTheme.type.body,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s),
                 )

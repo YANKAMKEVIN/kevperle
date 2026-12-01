@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_title">Gare\nPagaille</string>
+    <string name="app_title">Colliers\nde perles</string>
     <string name="back">Retour</string>
 
     <!-- Accueil -->
     <string name="home_resume">Reprendre le niveau %1$d</string>
-    <string name="home_daily_locked">Départ du jour dès le niveau %1$d</string>
-    <string name="home_daily_done">Départ du jour réussi</string>
-    <string name="home_daily_pitch">Un casse-tête par jour, le même pour tous</string>
+    <string name="home_daily_locked">Collier du jour dès le niveau %1$d</string>
+    <string name="home_daily_done">Collier du jour fini</string>
+    <string name="home_daily_pitch">Un collier par jour, le même pour tous</string>
     <plurals name="stars">
         <item quantity="one">%1$d étoile</item>
         <item quantity="other">%1$d étoiles</item>
@@ -21,92 +21,114 @@
         <item quantity="other">%1$d jours de suite</item>
     </plurals>
 
-    <!-- Gares de la route -->
-    <string name="stage_0">Gare du Marché</string>
-    <string name="stage_1">Gare du Fleuve</string>
-    <string name="stage_2">Gare des Collines</string>
-    <string name="stage_3">Gare du Port</string>
-    <string name="stage_4">Gare du Stade</string>
-    <string name="stage_5">Grande Gare</string>
+    <!-- Mondes de la campagne -->
+    <string name="stage_0">L’atelier d’Awa</string>
+    <string name="stage_1">Le marché</string>
+    <string name="stage_2">Le bord du fleuve</string>
+    <string name="stage_3">La cour des tantes</string>
+    <string name="stage_4">Le mariage</string>
+    <string name="stage_5">La grande fête</string>
 
-    <!-- Destinations -->
-    <string name="dest_plage">Plage</string>
-    <string name="dest_marche">Marché</string>
-    <string name="dest_montagne">Montagne</string>
-    <string name="dest_village">Village</string>
-    <string name="dest_port">Port</string>
-    <string name="dest_ville">Ville</string>
-    <string name="dest_stade">Stade</string>
+    <!-- Perles : une couleur et une forme -->
+    <string name="kind_corail">corail</string>
+    <string name="kind_indigo">indigo</string>
+    <string name="kind_safran">safran</string>
+    <string name="kind_menthe">menthe</string>
+    <string name="kind_prune">prune</string>
+    <string name="kind_ciel">ciel</string>
+    <string name="kind_terre">terre</string>
+    <string name="shape_rond">ronde</string>
+    <string name="shape_losange">en losange</string>
+    <string name="shape_carre">carrée</string>
+    <string name="shape_triangle">en triangle</string>
+    <string name="shape_goutte">en goutte</string>
+    <string name="shape_hexagone">à six pans</string>
+    <string name="shape_fleur">en fleur</string>
+    <string name="bead_named">%1$s %2$s</string>
+    <string name="bead_hidden">perle cachée</string>
 
     <!-- Partie -->
     <string name="game_level">Niveau %1$d</string>
-    <string name="game_daily">Départ du jour</string>
+    <string name="game_daily">Collier du jour</string>
     <string name="game_hard">Niveau corsé</string>
-    <string name="game_beyond">Au-delà de la route</string>
+    <string name="game_beyond">Au-delà de l’atelier</string>
     <string name="game_pause">Pause</string>
-    <string name="game_remaining_short">en file</string>
-    <plurals name="game_remaining">
-        <item quantity="one">%1$d voyageur dans la file</item>
-        <item quantity="other">%1$d voyageurs dans la file</item>
-    </plurals>
-    <plurals name="bus_label">
-        <item quantity="one">Minibus %1$s, %2$d place</item>
-        <item quantity="other">Minibus %1$s, %2$d places</item>
-    </plurals>
-    <string name="bus_free">la voie est libre</string>
-    <string name="bus_blocked">bloqué</string>
-    <string name="bus_advised">conseillé</string>
+    <string name="game_necklaces_short">colliers</string>
+    <string name="game_necklaces">Colliers finis : %1$d sur %2$d</string>
+    <string name="strand_label">Fil %1$d, %2$d perles sur %3$d</string>
+    <string name="strand_top">au bout : %1$s</string>
+    <string name="strand_closed">collier fini</string>
+    <string name="strand_locked">tenu par le fermoir %1$s</string>
+    <string name="strand_selected">perle levée</string>
+    <string name="strand_target">peut recevoir la perle</string>
+    <string name="strand_advised">conseillé</string>
     <string name="tool_undo">Annuler</string>
     <string name="tool_hint">Indice</string>
     <string name="tool_restart">Rejouer</string>
 
     <!-- Bandeau de conseil -->
-    <string name="lesson_tap">Touche le minibus : il file au quai.</string>
-    <string name="lesson_blocked">Un minibus sort droit devant lui. Dégage d’abord sa voie.</string>
-    <string name="lesson_queue">Les voyageurs montent dans l’ordre de la file. Sors le bon minibus.</string>
-    <string name="lesson_undo">Un doute ? Annuler est gratuit et sans limite.</string>
-    <string name="hint_board">La tête de file l’attend : destination %1$s.</string>
-    <string name="hint_frees">Il barre la voie du minibus %1$s.</string>
-    <string name="hint_prepare">Sors-le d’avance : le quai a de la place.</string>
+    <string name="lesson_tap">Touche un fil pour lever sa perle, puis un autre pour l’y poser.</string>
+    <string name="lesson_match">Une perle se pose sur sa sorte : même couleur, même forme.</string>
+    <string name="lesson_empty">Un fil vide prend n’importe quelle perle : sers-t’en pour creuser.</string>
+    <string name="lesson_undo">Un collier fini ne bouge plus. Un doute ? Annuler est gratuit.</string>
+    <string name="lesson_lengths">Les fils ont des longueurs différentes : un collier veut un fil assez long.</string>
+    <string name="lesson_hidden">Les perles grises sont cachées : elles se montrent en arrivant au bout.</string>
+    <string name="lesson_clasps">Un fil à fermoir s’ouvre quand le collier de son symbole est fini.</string>
+    <string name="hint_close">Pose cette perle %1$s : son collier sera fini.</string>
+    <string name="hint_unlock">Finis le collier %1$s : un fermoir s’ouvrira.</string>
+    <string name="hint_stack">Pose cette perle %1$s sur ses sœurs.</string>
+    <string name="hint_park">Mets cette perle %1$s à l’écart : elle bloque celles du dessous.</string>
+    <string name="hint_park_under">Mets cette perle %1$s à l’écart : elle cache une perle %2$s.</string>
     <string name="hint_none">Rien à conseiller ici : à toi de choisir.</string>
-    <string name="dead_end">Plus moyen de gagner d’ici. Annule un coup !</string>
-    <string name="blocked_bus">Bloqué : le minibus qui clignote barre sa voie.</string>
-    <string name="blocked_stall">Bloqué : un étal barre sa voie.</string>
-    <string name="quay_last">Plus qu’une place au quai !</string>
+    <string name="dead_end">Plus moyen de finir tous les colliers d’ici. Annule un geste !</string>
+    <string name="refused_empty">Ce fil est vide : rien à prendre.</string>
+    <string name="refused_closed">Ce collier est fini : on n’y touche plus.</string>
+    <string name="refused_locked">Fil tenu par un fermoir : finis d’abord le collier %1$s.</string>
+    <string name="refused_full">Ce fil est plein.</string>
+    <string name="refused_mismatch">Une perle va sur sa sorte, ou sur un fil vide.</string>
     <string name="upcoming">Niveau %1$d : %2$s</string>
-    <string name="feature_long_bus">les minibus longs, à six places</string>
-    <string name="feature_stalls">les étals qui barrent la cour</string>
-    <string name="feature_mystery">les voyageurs mystère</string>
+    <string name="feature_lengths">des fils de longueurs différentes</string>
+    <string name="feature_hidden">des perles cachées</string>
+    <string name="feature_clasps">des fils à fermoir</string>
 
     <!-- Pause -->
     <string name="pause_title">Pause</string>
-    <string name="pause_saved">Ta partie est gardée, coup par coup.</string>
+    <string name="pause_saved">Ta partie est gardée, geste par geste.</string>
     <string name="pause_resume">Reprendre</string>
     <string name="pause_restart">Recommencer</string>
     <string name="pause_home">Accueil</string>
 
     <!-- Victoire -->
-    <string name="win_title_0">Bon voyage !</string>
-    <string name="win_title_1">Gare dégagée !</string>
-    <string name="win_title_2">En route !</string>
-    <string name="win_title_3">Chef de gare !</string>
-    <string name="win_title_4">Complet !</string>
-    <string name="win_title_5">Ça roule !</string>
-    <string name="win_title_6">Tous à bord !</string>
-    <string name="win_title_7">Départ parfait !</string>
-    <string name="win_praise_3">Sans aide ni retour en arrière : parfait.</string>
-    <string name="win_praise_2">Sans un seul indice : bien joué.</string>
-    <string name="win_praise_1">Tout le monde est parti, avec un coup de pouce.</string>
-    <string name="win_chest_open">Coffre ouvert ! Le tampon « %1$s » rejoint ton carnet.</string>
+    <string name="win_title_0">Bien enfilé !</string>
+    <string name="win_title_1">Collier parfait !</string>
+    <string name="win_title_2">Quelle parure !</string>
+    <string name="win_title_3">Ça brille !</string>
+    <string name="win_title_4">Doigts de fée !</string>
+    <string name="win_title_5">Joli travail !</string>
+    <string name="win_title_6">Tout est trié !</string>
+    <string name="win_title_7">Magnifique !</string>
+    <plurals name="win_praise_3">
+        <item quantity="one">En %1$d geste, sans aide ni retour : parfait.</item>
+        <item quantity="other">En %1$d gestes, sans aide ni retour : parfait.</item>
+    </plurals>
+    <plurals name="win_praise_2">
+        <item quantity="one">En %1$d geste, sans un seul indice : bien joué.</item>
+        <item quantity="other">En %1$d gestes, sans un seul indice : bien joué.</item>
+    </plurals>
+    <plurals name="win_praise_1">
+        <item quantity="one">Tous les colliers sont finis, en %1$d geste et avec un coup de pouce.</item>
+        <item quantity="other">Tous les colliers sont finis, en %1$d gestes et avec un coup de pouce.</item>
+    </plurals>
+    <string name="win_chest_open">Coffre ouvert ! Le collier « %1$s » rejoint ton écrin.</string>
     <string name="win_unlock">Au prochain niveau : %1$s.</string>
     <string name="win_continue">Continuer</string>
 
     <!-- Échec -->
-    <string name="lost_quay_title">Quai plein !</string>
-    <string name="lost_quay_text">Aucun minibus à quai ne va où veut aller la tête de file.</string>
-    <string name="lost_stuck_title">Tout est coincé !</string>
-    <string name="lost_stuck_text">Plus aucun minibus ne peut sortir de la cour.</string>
-    <string name="lost_undo">Annuler le dernier coup</string>
+    <string name="lost_stuck_title">Plus un geste !</string>
+    <string name="lost_stuck_text">Aucune perle du bout ne peut aller nulle part : un collier fini ne bouge plus.</string>
+    <string name="lost_dead_title">Impasse !</string>
+    <string name="lost_dead_text">Les perles bougent encore, mais plus moyen de finir tous les colliers d’ici.</string>
+    <string name="lost_undo">Annuler le dernier geste</string>
     <string name="lost_restart">Recommencer</string>
 
     <!-- Réglages -->
@@ -115,27 +137,27 @@
     <string name="settings_sfx">Bruitages</string>
     <string name="settings_haptics">Vibrations</string>
     <string name="how_title">Comment jouer</string>
-    <string name="how_1">Touche un minibus : s’il a la voie libre devant lui, il va se garer au quai.</string>
-    <string name="how_2">Le voyageur en tête de file monte dans le minibus de sa destination. Un minibus plein s’en va.</string>
-    <string name="how_3">Si le quai est plein et que personne ne peut monter, c’est perdu : garde toujours une place.</string>
+    <string name="how_1">Touche un fil : sa perle du bout se lève. Touche un autre fil : elle s’y pose.</string>
+    <string name="how_2">Une perle se pose sur une perle de sa sorte (même couleur, même forme) ou sur un fil vide.</string>
+    <string name="how_3">Un fil qui porte toutes les perles d’une sorte devient un collier fini : son fermoir se ferme.</string>
     <string name="how_4">Annuler, l’indice et recommencer sont gratuits et sans limite.</string>
     <string name="settings_fair">Ici, pas de pub imposée, pas de vies, pas d’attente, pas de compte. Tout se joue hors connexion.</string>
     <string name="settings_reset">Effacer ma progression</string>
     <string name="settings_reset_confirm">Touche encore pour tout effacer</string>
     <string name="settings_version">Version %1$s</string>
 
-    <!-- Carnet de route -->
-    <string name="album_title">Carnet de route</string>
+    <!-- Écrin -->
+    <string name="album_title">Mon écrin</string>
     <string name="album_progress">%1$d / %2$d niveaux</string>
     <string name="album_locked">S’ouvre au niveau %1$d</string>
-    <string name="album_stamp_done">Tampon obtenu</string>
-    <string name="album_stamp_todo">Tampon à gagner</string>
+    <string name="album_stamp_done">Collier obtenu</string>
+    <string name="album_stamp_todo">Collier à gagner</string>
     <plurals name="album_best_streak">
         <item quantity="one">meilleure série : %1$d jour</item>
         <item quantity="other">meilleure série : %1$d jours</item>
     </plurals>
     <plurals name="album_beyond">
-        <item quantity="one">Et %1$d niveau gagné au-delà de la route.</item>
-        <item quantity="other">Et %1$d niveaux gagnés au-delà de la route.</item>
+        <item quantity="one">Et %1$d niveau gagné au-delà de l’atelier.</item>
+        <item quantity="other">Et %1$d niveaux gagnés au-delà de l’atelier.</item>
     </plurals>
 </resources>

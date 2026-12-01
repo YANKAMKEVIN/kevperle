@@ -18,7 +18,7 @@ import dev.kevin.kevperle.domain.model.Level
 import dev.kevin.kevperle.scene.BoardGeometry
 import dev.kevin.kevperle.scene.Placement
 import dev.kevin.kevperle.ui.theme.DestColors
-import dev.kevin.kevperle.ui.theme.GareColors
+import dev.kevin.kevperle.ui.theme.PerleColors
 import dev.kevin.kevperle.ui.theme.colors
 import dev.kevin.kevperle.ui.theme.glyph
 import kotlin.math.PI
@@ -31,12 +31,12 @@ fun DrawScope.drawStation(
     level: Level,
 ) {
     // Quai : une dalle claire et une place par minibus.
-    drawRect(GareColors.Quay, Offset.Zero, Size(g.width, g.quayHeight))
-    drawLine(GareColors.QuayLine, Offset(0f, g.quayHeight), Offset(g.width, g.quayHeight), g.quayCell * 0.08f)
+    drawRect(PerleColors.Quay, Offset.Zero, Size(g.width, g.quayHeight))
+    drawLine(PerleColors.QuayLine, Offset(0f, g.quayHeight), Offset(g.width, g.quayHeight), g.quayCell * 0.08f)
     val bayWidth = g.quayCell * 1.14f
     for (slot in 0 until level.slots) {
         drawRoundRect(
-            GareColors.White.copy(alpha = 0.55f),
+            PerleColors.White.copy(alpha = 0.55f),
             Offset(g.slotX(slot) - bayWidth / 2, g.quayCell * 0.04f),
             Size(bayWidth, g.quayHeight - g.quayCell * 0.16f),
             CornerRadius(g.quayCell * 0.2f),
@@ -44,7 +44,7 @@ fun DrawScope.drawStation(
     }
     // Couloir de la file.
     drawRoundRect(
-        GareColors.Paper.copy(alpha = 0.7f),
+        PerleColors.Paper.copy(alpha = 0.7f),
         Offset(g.width * 0.02f, g.quayHeight + g.token * 0.1f),
         Size(g.width * 0.96f, g.queueHeight - g.token * 0.16f),
         CornerRadius(g.token * 0.5f),
@@ -52,20 +52,20 @@ fun DrawScope.drawStation(
     // Cour.
     val pad = g.cell * 0.1f
     drawRoundRect(
-        GareColors.SandLine,
+        PerleColors.SandLine,
         Offset(g.yardLeft - pad, g.yardTop - pad),
         Size(g.yardWidth + 2 * pad, g.yardHeight + 2 * pad),
         CornerRadius(g.cell * 0.3f),
     )
     drawRoundRect(
-        GareColors.SandDeep,
+        PerleColors.SandDeep,
         Offset(g.yardLeft - pad / 2, g.yardTop - pad / 2),
         Size(g.yardWidth + pad, g.yardHeight + pad),
         CornerRadius(g.cell * 0.26f),
     )
     for (x in 1 until level.width) {
         for (y in 1 until level.height) {
-            drawCircle(GareColors.SandLine, g.cell * 0.035f, Offset(g.yardLeft + x * g.cell, g.yardTop + y * g.cell))
+            drawCircle(PerleColors.SandLine, g.cell * 0.035f, Offset(g.yardLeft + x * g.cell, g.yardTop + y * g.cell))
         }
     }
     level.blocks.forEach { drawStall(Offset(g.yardLeft + (it.x + 0.5f) * g.cell, g.yardTop + (it.y + 0.5f) * g.cell), g.cell) }
@@ -77,7 +77,7 @@ fun DrawScope.drawFreeBays(
     free: List<Int>,
 ) {
     val bayWidth = g.quayCell * 1.14f
-    val color = if (free.size <= 1) GareColors.Danger else GareColors.QuayLine
+    val color = if (free.size <= 1) PerleColors.Danger else PerleColors.QuayLine
     val dash = PathEffect.dashPathEffect(floatArrayOf(g.quayCell * 0.22f, g.quayCell * 0.16f))
     free.forEach { slot ->
         drawRoundRect(
@@ -97,13 +97,13 @@ private fun DrawScope.drawStall(
 ) {
     val s = cell * 0.78f
     val topLeft = Offset(center.x - s / 2, center.y - s / 2)
-    drawRoundRect(GareColors.Shadow, topLeft + Offset(cell * 0.03f, cell * 0.06f), Size(s, s), CornerRadius(cell * 0.12f))
-    drawRoundRect(GareColors.Paper, topLeft, Size(s, s), CornerRadius(cell * 0.12f))
+    drawRoundRect(PerleColors.Shadow, topLeft + Offset(cell * 0.03f, cell * 0.06f), Size(s, s), CornerRadius(cell * 0.12f))
+    drawRoundRect(PerleColors.Paper, topLeft, Size(s, s), CornerRadius(cell * 0.12f))
     val stripe = s / STALL_STRIPES
     for (i in 0 until STALL_STRIPES step 2) {
-        drawRect(GareColors.Danger, Offset(topLeft.x + i * stripe, topLeft.y + s * 0.08f), Size(stripe, s * 0.84f))
+        drawRect(PerleColors.Danger, Offset(topLeft.x + i * stripe, topLeft.y + s * 0.08f), Size(stripe, s * 0.84f))
     }
-    drawRoundRect(GareColors.Ink, topLeft, Size(s, s), CornerRadius(cell * 0.12f), style = Stroke(cell * 0.05f))
+    drawRoundRect(PerleColors.Ink, topLeft, Size(s, s), CornerRadius(cell * 0.12f), style = Stroke(cell * 0.05f))
 }
 
 /**
@@ -127,10 +127,10 @@ fun DrawScope.drawBus(
     translate(p.x, p.y) {
         rotate(p.angle, Offset.Zero) {
             val topLeft = Offset(-w / 2, -l / 2)
-            if (glow > 0f) halo(topLeft, w, l, c, GareColors.Sun, glow)
-            if (flash > 0f) halo(topLeft, w, l, c, GareColors.Danger, flash)
+            if (glow > 0f) halo(topLeft, w, l, c, PerleColors.Sun, glow)
+            if (flash > 0f) halo(topLeft, w, l, c, PerleColors.Danger, flash)
             drawRoundRect(
-                GareColors.Shadow.copy(alpha = GareColors.Shadow.alpha * p.alpha),
+                PerleColors.Shadow.copy(alpha = PerleColors.Shadow.alpha * p.alpha),
                 topLeft + Offset(0f, c * 0.07f),
                 Size(w, l),
                 corner,
@@ -145,7 +145,7 @@ fun DrawScope.drawBus(
             )
             // Reflet sur le flanc gauche : donne le volume « bonbon ».
             drawRoundRect(
-                GareColors.White.copy(alpha = 0.22f * p.alpha),
+                PerleColors.White.copy(alpha = 0.22f * p.alpha),
                 topLeft + Offset(rim * 1.6f, c * 0.3f),
                 Size(c * 0.07f, l - c * 0.6f),
                 CornerRadius(c * 0.04f),
@@ -157,7 +157,7 @@ fun DrawScope.drawBus(
         val nose = bus.len * c / 2 - c * 0.56f
         val rad = p.angle * PI.toFloat() / HALF_TURN
         val badge = Offset(sin(rad) * nose, -cos(rad) * nose)
-        drawCircle(GareColors.White.copy(alpha = p.alpha), c * 0.23f, badge)
+        drawCircle(PerleColors.White.copy(alpha = p.alpha), c * 0.23f, badge)
         drawPictogram(bus.dest, badge, c * 0.27f, colors.dark.copy(alpha = p.alpha))
     }
 }
@@ -171,7 +171,7 @@ private fun DrawScope.drawCab(
 ) {
     // Pare-brise et chevron (sens de marche), lunette arrière.
     drawRoundRect(
-        GareColors.Glass.copy(alpha = alpha),
+        PerleColors.Glass.copy(alpha = alpha),
         Offset(-w / 2 + c * 0.13f, -l / 2 + c * 0.09f),
         Size(w - c * 0.26f, c * 0.2f),
         CornerRadius(c * 0.07f),
@@ -184,18 +184,18 @@ private fun DrawScope.drawCab(
         }
     drawPath(
         chevron,
-        GareColors.White.copy(alpha = alpha),
+        PerleColors.White.copy(alpha = alpha),
         style = Stroke(c * 0.06f, cap = StrokeCap.Round, join = StrokeJoin.Round),
     )
     drawRoundRect(
-        GareColors.Glass.copy(alpha = 0.8f * alpha),
+        PerleColors.Glass.copy(alpha = 0.8f * alpha),
         Offset(-w / 2 + c * 0.18f, l / 2 - c * 0.17f),
         Size(w - c * 0.36f, c * 0.08f),
         CornerRadius(c * 0.04f),
     )
     // Phares.
-    drawCircle(GareColors.Sun.copy(alpha = alpha), c * 0.055f, Offset(-w / 2 + c * 0.12f, -l / 2 + c * 0.05f))
-    drawCircle(GareColors.Sun.copy(alpha = alpha), c * 0.055f, Offset(w / 2 - c * 0.12f, -l / 2 + c * 0.05f))
+    drawCircle(PerleColors.Sun.copy(alpha = alpha), c * 0.055f, Offset(-w / 2 + c * 0.12f, -l / 2 + c * 0.05f))
+    drawCircle(PerleColors.Sun.copy(alpha = alpha), c * 0.055f, Offset(w / 2 - c * 0.12f, -l / 2 + c * 0.05f))
 }
 
 /** Les sièges, de l'arrière vers l'avant : pleins pour les voyageurs montés, creux sinon. */
@@ -212,7 +212,7 @@ private fun DrawScope.drawSeats(
         val at = Offset(s.x, s.y)
         if (seat < boarded) {
             drawCircle(colors.dark.copy(alpha = alpha), c * 0.17f, at)
-            drawCircle(GareColors.Paper.copy(alpha = alpha), c * 0.125f, at)
+            drawCircle(PerleColors.Paper.copy(alpha = alpha), c * 0.125f, at)
         } else {
             drawCircle(colors.dark.copy(alpha = 0.45f * alpha), c * 0.15f, at)
         }
@@ -244,11 +244,11 @@ fun DrawScope.drawTraveler(
     alpha: Float = 1f,
 ) {
     val r = diameter * 0.44f
-    drawCircle(GareColors.Shadow.copy(alpha = GareColors.Shadow.alpha * alpha), r, center + Offset(0f, diameter * 0.06f))
+    drawCircle(PerleColors.Shadow.copy(alpha = PerleColors.Shadow.alpha * alpha), r, center + Offset(0f, diameter * 0.06f))
     if (dest == null) {
-        drawCircle(GareColors.InkSoft.copy(alpha = alpha), r, center)
-        drawCircle(GareColors.Mystery.copy(alpha = alpha), r * 0.86f, center)
-        drawQuestionMark(center, diameter * 0.44f, GareColors.White.copy(alpha = alpha))
+        drawCircle(PerleColors.InkSoft.copy(alpha = alpha), r, center)
+        drawCircle(PerleColors.Mystery.copy(alpha = alpha), r * 0.86f, center)
+        drawQuestionMark(center, diameter * 0.44f, PerleColors.White.copy(alpha = alpha))
     } else {
         val colors = dest.colors
         drawCircle(colors.dark.copy(alpha = alpha), r, center)

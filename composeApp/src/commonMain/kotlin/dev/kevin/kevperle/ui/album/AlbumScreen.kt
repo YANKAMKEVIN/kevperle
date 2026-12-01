@@ -43,14 +43,14 @@ import dev.kevin.kevperle.resources.album_stamp_todo
 import dev.kevin.kevperle.resources.album_title
 import dev.kevin.kevperle.resources.back
 import dev.kevin.kevperle.resources.stars
-import dev.kevin.kevperle.ui.components.GareIcons
+import dev.kevin.kevperle.ui.components.PerleIcons
 import dev.kevin.kevperle.ui.components.MenuScaffold
 import dev.kevin.kevperle.ui.components.ProgressPill
 import dev.kevin.kevperle.ui.game.drawPictogram
 import dev.kevin.kevperle.ui.text.stageName
 import dev.kevin.kevperle.ui.theme.Dimens
-import dev.kevin.kevperle.ui.theme.GareColors
-import dev.kevin.kevperle.ui.theme.GareTheme
+import dev.kevin.kevperle.ui.theme.PerleColors
+import dev.kevin.kevperle.ui.theme.PerleTheme
 import dev.kevin.kevperle.ui.theme.Spacing
 import dev.kevin.kevperle.ui.theme.colors
 import org.jetbrains.compose.resources.pluralStringResource
@@ -77,11 +77,11 @@ fun AlbumScreenContent(
             Text(
                 pluralStringResource(Res.plurals.stars, state.stars, state.stars) + " · " +
                     pluralStringResource(Res.plurals.album_best_streak, state.bestStreak, state.bestStreak),
-                style = GareTheme.type.bodyStrong,
+                style = PerleTheme.type.bodyStrong,
             )
             state.stages.forEach { Stage(it) }
             if (state.beyond > 0) {
-                Text(pluralStringResource(Res.plurals.album_beyond, state.beyond, state.beyond), style = GareTheme.type.body)
+                Text(pluralStringResource(Res.plurals.album_beyond, state.beyond, state.beyond), style = PerleTheme.type.body)
             }
         }
     }
@@ -95,8 +95,8 @@ private fun Stage(card: StageCard) {
         Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (reached) GareColors.Paper else GareColors.SandDeep)
-            .border(Dimens.border, if (card.current) GareColors.Action else GareColors.SandLine, shape)
+            .background(if (reached) PerleColors.Paper else PerleColors.SandDeep)
+            .border(Dimens.border, if (card.current) PerleColors.Action else PerleColors.SandLine, shape)
             .padding(Spacing.m)
             .testTag("gare-${card.index}"),
         verticalAlignment = Alignment.CenterVertically,
@@ -104,16 +104,16 @@ private fun Stage(card: StageCard) {
     ) {
         Stamp(card)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Text(stringResource(stageName(card.index)), style = GareTheme.type.heading)
+            Text(stringResource(stageName(card.index)), style = PerleTheme.type.heading)
             if (reached) {
                 ProgressPill(card.won / Campaign.STAGE.toFloat(), Modifier.fillMaxWidth())
                 Text(
                     stringResource(Res.string.album_progress, card.won, Campaign.STAGE) + " · " +
                         pluralStringResource(Res.plurals.stars, card.stars, card.stars),
-                    style = GareTheme.type.label,
+                    style = PerleTheme.type.label,
                 )
             } else {
-                Text(stringResource(Res.string.album_locked, card.index * Campaign.STAGE + 1), style = GareTheme.type.label)
+                Text(stringResource(Res.string.album_locked, card.index * Campaign.STAGE + 1), style = PerleTheme.type.label)
             }
         }
     }
@@ -134,7 +134,7 @@ private fun Stamp(card: StageCard) {
                 drawPictogram(dest, c, r, dest.colors.dark)
             }
         } else {
-            Icon(GareIcons.Lock, contentDescription = null, tint = GareColors.InkFaint, modifier = Modifier.size(Dimens.icon))
+            Icon(PerleIcons.Lock, contentDescription = null, tint = PerleColors.InkFaint, modifier = Modifier.size(Dimens.icon))
         }
     }
 }

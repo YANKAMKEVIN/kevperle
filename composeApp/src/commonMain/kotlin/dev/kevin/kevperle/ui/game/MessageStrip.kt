@@ -42,11 +42,11 @@ import dev.kevin.kevperle.resources.lesson_tap
 import dev.kevin.kevperle.resources.lesson_undo
 import dev.kevin.kevperle.resources.quay_last
 import dev.kevin.kevperle.resources.upcoming
-import dev.kevin.kevperle.ui.components.GareIcons
+import dev.kevin.kevperle.ui.components.PerleIcons
 import dev.kevin.kevperle.ui.text.label
 import dev.kevin.kevperle.ui.theme.Dimens
-import dev.kevin.kevperle.ui.theme.GareColors
-import dev.kevin.kevperle.ui.theme.GareTheme
+import dev.kevin.kevperle.ui.theme.PerleColors
+import dev.kevin.kevperle.ui.theme.PerleTheme
 import dev.kevin.kevperle.ui.theme.Spacing
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -55,9 +55,9 @@ private enum class Tone(
     val background: Color,
     val border: Color,
 ) {
-    INFO(GareColors.Paper, GareColors.SandLine),
-    ADVICE(GareColors.Paper, GareColors.Sun),
-    WARNING(GareColors.Paper, GareColors.Danger),
+    INFO(PerleColors.Paper, PerleColors.SandLine),
+    ADVICE(PerleColors.Paper, PerleColors.Sun),
+    WARNING(PerleColors.Paper, PerleColors.Danger),
 }
 
 private class Message(
@@ -93,9 +93,9 @@ fun MessageStrip(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (message.icon != null) {
-                    Icon(message.icon, contentDescription = null, tint = GareColors.Ink, modifier = Modifier.size(Dimens.star))
+                    Icon(message.icon, contentDescription = null, tint = PerleColors.Ink, modifier = Modifier.size(Dimens.star))
                 }
-                Text(message.text, style = GareTheme.type.bodyStrong, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(message.text, style = PerleTheme.type.bodyStrong, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -112,15 +112,15 @@ private fun messageFor(state: GameUiState): Message? {
             Message(
                 stringResource(if (blocked.by is Blocker.ByBus) Res.string.blocked_bus else Res.string.blocked_stall),
                 Tone.WARNING,
-                GareIcons.Lock,
+                PerleIcons.Lock,
             )
-        hint is Hint.Play -> Message(hintText(hint), Tone.ADVICE, GareIcons.Hint)
-        hint == Hint.Undo || state.deadEnd -> Message(stringResource(Res.string.dead_end), Tone.WARNING, GareIcons.Undo)
-        hint == Hint.None -> Message(stringResource(Res.string.hint_none), Tone.ADVICE, GareIcons.Hint)
+        hint is Hint.Play -> Message(hintText(hint), Tone.ADVICE, PerleIcons.Hint)
+        hint == Hint.Undo || state.deadEnd -> Message(stringResource(Res.string.dead_end), Tone.WARNING, PerleIcons.Undo)
+        hint == Hint.None -> Message(stringResource(Res.string.hint_none), Tone.ADVICE, PerleIcons.Hint)
         lesson != null -> Message(stringResource(lesson.text), Tone.ADVICE, null)
         state.game.freeSlots == 1 -> Message(stringResource(Res.string.quay_last), Tone.WARNING, null)
         upcoming != null ->
-            Message(stringResource(Res.string.upcoming, upcoming.level, stringResource(upcoming.label)), Tone.INFO, GareIcons.Lock)
+            Message(stringResource(Res.string.upcoming, upcoming.level, stringResource(upcoming.label)), Tone.INFO, PerleIcons.Lock)
         else -> null
     }
 }

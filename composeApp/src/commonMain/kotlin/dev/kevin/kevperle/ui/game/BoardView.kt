@@ -41,12 +41,12 @@ import dev.kevin.kevperle.game.GameUiState
 import dev.kevin.kevperle.scene.BoardGeometry
 import dev.kevin.kevperle.scene.BoardScene
 import dev.kevin.kevperle.scene.BusPhase
-import dev.kevin.kevperle.ui.components.GareIcons
+import dev.kevin.kevperle.ui.components.PerleIcons
 import dev.kevin.kevperle.ui.components.LocalAnimated
 import dev.kevin.kevperle.ui.text.busLabel
 import dev.kevin.kevperle.ui.theme.Dimens
-import dev.kevin.kevperle.ui.theme.GareColors
-import dev.kevin.kevperle.ui.theme.GareTheme
+import dev.kevin.kevperle.ui.theme.PerleColors
+import dev.kevin.kevperle.ui.theme.PerleTheme
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.roundToInt
@@ -92,7 +92,7 @@ fun BoardView(
         } while (scene.animating(t) || pulsing || (animated && t < flashAt + FLASH_MS))
     }
     val measurer = rememberTextMeasurer()
-    val countStyle = GareTheme.type.label
+    val countStyle = PerleTheme.type.label
     BoxWithConstraints(modifier.fillMaxSize()) {
         val density = LocalDensity.current
         val g =
@@ -118,9 +118,9 @@ fun BoardView(
             val bob = if (animated) sin(frame % BOB_MS / BOB_MS.toFloat() * 2 * PI.toFloat()) else 0f
             val hand = with(density) { Dimens.hand.toPx() }
             Icon(
-                GareIcons.Hand,
+                PerleIcons.Hand,
                 contentDescription = null,
-                tint = GareColors.Ink,
+                tint = PerleColors.Ink,
                 modifier =
                     Modifier
                         .offset { IntOffset((c.x - hand * HAND_TIP_X).roundToInt(), (c.y - hand * HAND_TIP_Y).roundToInt()) }
@@ -197,7 +197,7 @@ private fun DrawScope.drawBoard(
     }
     if (marks.spotlight) {
         // Tutoriel : la cour s'assombrit, seul le minibus à toucher reste en pleine lumière.
-        drawRect(GareColors.Scrim.copy(alpha = SPOT_DIM), Offset(0f, g.yardTopLimit), Size(g.width, g.height - g.yardTopLimit))
+        drawRect(PerleColors.Scrim.copy(alpha = SPOT_DIM), Offset(0f, g.yardTopLimit), Size(g.width, g.height - g.yardTopLimit))
         parked.firstOrNull { it.id == marks.advised }?.let { bus ->
             val pose = scene.busPose(bus.id, t)
             drawBus(bus, g.placement(bus, pose), pose.boarded, GLOW_MIN + (1f - GLOW_MIN) * beat)
