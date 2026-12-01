@@ -16,7 +16,7 @@ class BoardGeometryTest {
     private val density = 3f
 
     @Test
-    fun `cinq fils tiennent sur une rangee, au-dela deux`() {
+    fun `cinq fils tiennent sur une rangee - au-dela deux`() {
         assertEquals(1, BoardGeometry(w, h, LOCKED).rows)
         assertEquals(4, BoardGeometry(w, h, LOCKED).perRow)
         val big = Campaign.level(60)

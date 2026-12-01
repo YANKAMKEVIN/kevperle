@@ -243,7 +243,7 @@ class GameControllerTest {
         }
 
     @Test
-    fun `l'indice montre un coup et dit pourquoi, et coute une etoile`() =
+    fun `l'indice montre un coup et dit pourquoi - et coute une etoile`() =
         runTest {
             val repo = FakeProgressRepository(Progress(level = 4, stars = listOf(3, 3, 3)))
             val c = controller(GameMode.Route(4), repo)

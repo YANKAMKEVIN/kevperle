@@ -122,7 +122,7 @@ class RulesTest {
     }
 
     @Test
-    fun `plus aucun coup possible, c'est perdu`() {
+    fun `plus aucun coup possible - c'est perdu`() {
         val s = Rules.initial(TRAP).play(0 to 2)
         assertEquals(Status.LOST, s.status)
         assertEquals(LossReason.STUCK, s.loss)

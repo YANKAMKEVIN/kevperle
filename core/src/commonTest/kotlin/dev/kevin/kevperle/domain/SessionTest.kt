@@ -28,7 +28,7 @@ import kotlin.test.assertTrue
 
 class SessionTest {
     @Test
-    fun `annuler est gratuit, illimite et possible apres un echec`() {
+    fun `annuler est gratuit - illimite et possible apres un echec`() {
         val s = GameSession(TRAP)
         assertFalse(s.canUndo)
         assertFalse(s.undo())

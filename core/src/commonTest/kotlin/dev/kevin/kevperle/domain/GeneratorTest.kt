@@ -39,7 +39,7 @@ class GeneratorTest {
     }
 
     @Test
-    fun `sans longueurs, tous les fils se ressemblent`() {
+    fun `sans longueurs - tous les fils se ressemblent`() {
         val level = LevelGenerator.generate(GenParams(kinds = 3, perKind = 4), 7)
         assertTrue(level.strands.all { it.capacity == 4 })
         assertTrue(level.kinds.all { level.count(it) == 4 })

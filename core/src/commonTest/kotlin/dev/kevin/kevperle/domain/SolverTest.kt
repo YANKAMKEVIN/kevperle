@@ -55,7 +55,7 @@ class SolverTest {
     }
 
     @Test
-    fun `sans budget, pas de verdict`() {
+    fun `sans budget - pas de verdict`() {
         assertEquals(Verdict.UNKNOWN, Solver.solve(Rules.initial(Campaign.level(LATE)), budget = 1).verdict)
     }
 
