@@ -218,7 +218,7 @@ private fun Daily(
     }
 }
 
-private const val BUTTON_AT = 0.7f
+private const val BUTTON_AT = 0.73f
 private const val MASCOT_SHARE = 0.24f
 private const val PILL_WIDTH = 0.7f
 private const val PLAY_GROW = 0.05f

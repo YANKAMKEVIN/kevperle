@@ -334,8 +334,8 @@ class AppJourneyTest {
         const val MIN_TARGET = 44
         const val MAIN_WIDTH = 240
         const val MAIN_HEIGHT = 52
-        const val MAIN_FROM = 0.70f
-        const val MAIN_TO = 0.80f
+        const val MAIN_FROM = 0.72f
+        const val MAIN_TO = 0.79f
         const val PERCENT = 100
         val TEST_TIMEOUT = 5.minutes
     }
