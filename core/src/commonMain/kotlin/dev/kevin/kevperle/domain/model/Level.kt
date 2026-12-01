@@ -1,75 +1,69 @@
 package dev.kevin.kevperle.domain.model
 
-/** Sens de marche d'un minibus dans la cour (y vers le bas). */
-enum class Dir(
-    val dx: Int,
-    val dy: Int,
-) {
-    N(0, -1),
-    E(1, 0),
-    S(0, 1),
-    W(-1, 0),
-    ;
+/** Forme d'une perle : elle double la couleur, la règle ne repose jamais sur la couleur seule. */
+enum class Shape { ROND, LOSANGE, CARRE, TRIANGLE, GOUTTE, HEXAGONE, FLEUR }
 
-    val horizontal: Boolean get() = dx != 0
+/** Les sortes de perles. Chacune a sa couleur (dans la palette) ET sa forme. */
+enum class Kind(
+    val shape: Shape,
+) {
+    CORAIL(Shape.ROND),
+    INDIGO(Shape.LOSANGE),
+    SAFRAN(Shape.CARRE),
+    MENTHE(Shape.TRIANGLE),
+    PRUNE(Shape.GOUTTE),
+    CIEL(Shape.HEXAGONE),
+    TERRE(Shape.FLEUR),
 }
 
-/** Destinations : chacune a sa couleur ET son pictogramme (jamais la couleur seule). */
-enum class Dest { PLAGE, MARCHE, MONTAGNE, VILLAGE, PORT, VILLE, STADE }
+/**
+ * Un fil : il porte au plus [capacity] perles, empilées de bas en haut dans [beads] (la dernière est
+ * celle du bout, la seule qu'on peut prendre). Un fil fermé par un fermoir ([lock]) ne donne ni ne
+ * reçoit rien tant que le collier de cette sorte n'est pas terminé.
+ */
+data class Strand(
+    val capacity: Int,
+    val beads: List<Kind> = emptyList(),
+    val lock: Kind? = null,
+)
 
-data class Cell(
-    val x: Int,
-    val y: Int,
+/** Un coup : la perle du bout du fil [from] passe au bout du fil [to]. */
+data class Move(
+    val from: Int,
+    val to: Int,
 )
 
 /**
- * Un minibus garé dans la cour : il occupe [len] cases à partir de ([x], [y]) (coin haut-gauche),
- * et roule tout droit dans le sens [dir] jusqu'à sortir de la cour.
- */
-data class Bus(
-    val id: Int,
-    val x: Int,
-    val y: Int,
-    val len: Int,
-    val dir: Dir,
-    val dest: Dest,
-) {
-    /** Deux places par case : 4 pour un minibus, 6 pour un car. */
-    val seats: Int get() = len * SEATS_PER_CELL
-
-    fun cells(): List<Cell> = List(len) { i -> if (dir.horizontal) Cell(x + i, y) else Cell(x, y + i) }
-
-    /** Case de l'avant (côté du sens de marche). */
-    fun front(): Cell =
-        when (dir) {
-            Dir.E -> Cell(x + len - 1, y)
-            Dir.S -> Cell(x, y + len - 1)
-            Dir.N, Dir.W -> Cell(x, y)
-        }
-
-    companion object {
-        const val SEATS_PER_CELL = 2
-    }
-}
-
-/**
- * Un niveau : la cour ([width] x [height]) et ses minibus, les étals qui gênent ([blocks]),
- * la file des voyageurs (dans l'ordre) et le nombre de places à quai ([slots]).
- * Si [mystery], seuls les premiers voyageurs de la file montrent leur destination.
+ * Un niveau : les fils de départ. Si [hidden], seules les perles du bout se voient au départ ; les
+ * autres se découvrent quand elles arrivent au bout de leur fil.
  */
 data class Level(
-    val width: Int,
-    val height: Int,
-    val buses: List<Bus>,
-    val queue: List<Dest>,
-    val slots: Int,
-    val blocks: Set<Cell> = emptySet(),
-    val mystery: Boolean = false,
+    val strands: List<Strand>,
+    val hidden: Boolean = false,
 ) {
-    val dests: List<Dest> get() = buses.map { it.dest }.distinct().sortedBy { it.ordinal }
+    /** Nombre de perles de chaque sorte (par rang de [Kind]). */
+    val counts: IntArray = IntArray(Kind.entries.size).also { c -> strands.forEach { s -> s.beads.forEach { c[it.ordinal]++ } } }
+
+    /** Les sortes présentes, dans l'ordre. */
+    val kinds: List<Kind> = Kind.entries.filter { counts[it.ordinal] > 0 }
+
+    val size: Int get() = strands.size
+
+    fun count(kind: Kind): Int = counts[kind.ordinal]
+
+    val beadCount: Int get() = counts.sum()
+
+    val hasLengths: Boolean get() = strands.map { it.capacity }.distinct().size > 1
+
+    val hasLocks: Boolean get() = strands.any { it.lock != null }
+
+    override fun equals(other: Any?): Boolean = other is Level && other.strands == strands && other.hidden == hidden
+
+    override fun hashCode(): Int = strands.hashCode() * HASH + hidden.hashCode()
 
     companion object {
-        /** Voyageurs dont la destination reste visible en tête d'une file « mystère ». */
-        const val MYSTERY_VISIBLE = 4
+        const val MAX_STRANDS = 12
+        const val MAX_CAPACITY = 7
+        private const val HASH = 31
     }
 }

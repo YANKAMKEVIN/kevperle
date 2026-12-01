@@ -1,46 +1,17 @@
 package dev.kevin.kevperle.domain.session
 
-import dev.kevin.kevperle.domain.model.Blocker
-import dev.kevin.kevperle.domain.model.Dest
 import dev.kevin.kevperle.domain.model.GameState
 import dev.kevin.kevperle.domain.model.Level
+import dev.kevin.kevperle.domain.model.Move
 import dev.kevin.kevperle.domain.model.MoveResult
 import dev.kevin.kevperle.domain.model.Status
 import dev.kevin.kevperle.domain.rules.Rules
 import dev.kevin.kevperle.domain.solver.Solver
 import dev.kevin.kevperle.domain.solver.Verdict
 
-/** Pourquoi l'indice propose ce minibus. */
-enum class HintReason {
-    /** Le voyageur en tête de file l'attend. */
-    BOARD_NOW,
-
-    /** Il barre la route du minibus que la file attend. */
-    FREES,
-
-    /** Il prépare la suite sans encombrer le quai. */
-    PREPARE,
-}
-
-/** Un indice qui s'explique. */
-sealed interface Hint {
-    data class Play(
-        val busId: Int,
-        val reason: HintReason,
-        /** Destination attendue par la tête de file. */
-        val wanted: Dest,
-    ) : Hint
-
-    /** La partie n'est plus gagnable : il faut revenir en arrière. */
-    data object Undo : Hint
-
-    /** Recherche trop longue : pas d'indice sûr. */
-    data object None : Hint
-}
-
 /** Partie en cours, telle qu'on la sauvegarde : les coups joués et l'aide utilisée. */
 data class SavedRun(
-    val moves: List<Int> = emptyList(),
+    val moves: List<Move> = emptyList(),
     val undos: Int = 0,
     val hints: Int = 0,
 )
@@ -54,7 +25,7 @@ class GameSession(
     saved: SavedRun = SavedRun(),
 ) {
     private val history = ArrayList<GameState>()
-    private val played = ArrayList<Int>()
+    private val played = ArrayList<Move>()
 
     var state: GameState = Rules.initial(level)
         private set
@@ -65,22 +36,22 @@ class GameSession(
     var hints: Int = saved.hints
         private set
 
-    val moves: List<Int> get() = played.toList()
+    val moves: List<Move> get() = played.toList()
 
     val canUndo: Boolean get() = history.isNotEmpty() && state.status != Status.WON
 
     init {
         // Une sauvegarde abîmée s'arrête au premier coup impossible : la partie reste jouable.
-        for (id in saved.moves) {
-            if (tap(id) !is MoveResult.Moved) break
+        for (move in saved.moves) {
+            if (play(move) !is MoveResult.Moved) break
         }
     }
 
-    fun tap(busId: Int): MoveResult {
-        val result = Rules.tap(state, busId)
+    fun play(move: Move): MoveResult {
+        val result = Rules.move(state, move)
         if (result is MoveResult.Moved) {
             history += state
-            played += busId
+            played += move
             state = result.state
         }
         return result
@@ -121,7 +92,7 @@ class GameSession(
     fun hint(budget: Int = Solver.DEFAULT_BUDGET): Hint {
         if (state.status != Status.PLAYING) return Hint.None
         useHint()
-        return hintFor(state, budget)
+        return Hints.hintFor(state, budget)
     }
 
     /** Étoiles d'une victoire : 3 sans aucune aide, 2 sans indice, 1 sinon. */
@@ -131,35 +102,4 @@ class GameSession(
             hints == 0 -> 2
             else -> 1
         }
-
-    companion object {
-        /** Indice pour la position [state] : calcul pur, utilisable hors du fil principal. */
-        fun hintFor(
-            state: GameState,
-            budget: Int = Solver.DEFAULT_BUDGET,
-        ): Hint {
-            val solution = Solver.solve(state, budget)
-            return when (solution.verdict) {
-                Verdict.DEAD -> Hint.Undo
-                Verdict.UNKNOWN -> Hint.None
-                Verdict.WINNABLE -> solution.moves.firstOrNull()?.let { explain(state, it) } ?: Hint.None
-            }
-        }
-
-        private fun explain(
-            state: GameState,
-            busId: Int,
-        ): Hint {
-            val level = state.level
-            val wanted = level.queue[state.served]
-            val frees = level.buses.any { state.inYard(it.id) && it.dest == wanted && Rules.blocker(state, it.id) == Blocker.ByBus(busId) }
-            val reason =
-                when {
-                    level.buses[busId].dest == wanted -> HintReason.BOARD_NOW
-                    frees -> HintReason.FREES
-                    else -> HintReason.PREPARE
-                }
-            return Hint.Play(busId, reason, wanted)
-        }
-    }
 }

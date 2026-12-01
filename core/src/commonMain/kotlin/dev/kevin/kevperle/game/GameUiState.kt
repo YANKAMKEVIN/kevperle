@@ -2,12 +2,13 @@ package dev.kevin.kevperle.game
 
 import dev.kevin.kevperle.domain.campaign.Feature
 import dev.kevin.kevperle.domain.campaign.Lesson
-import dev.kevin.kevperle.domain.model.Blocker
 import dev.kevin.kevperle.domain.model.GameState
 import dev.kevin.kevperle.domain.model.LossReason
+import dev.kevin.kevperle.domain.model.Move
+import dev.kevin.kevperle.domain.model.Refusal
 import dev.kevin.kevperle.domain.session.Hint
 
-/** Ce qu'on joue : un niveau de la route, ou le départ du jour. */
+/** Ce qu'on joue : un niveau de la campagne, ou le collier du jour. */
 sealed interface GameMode {
     data class Route(
         val number: Int,
@@ -28,13 +29,15 @@ sealed interface Overlay {
         val stars: Int,
         /** Numéro du titre de victoire (ils changent à chaque fois). */
         val title: Int,
-        /** Niveaux restants avant le prochain coffre (route seulement). */
+        /** Gestes joués pour gagner : la phrase de victoire les nomme. */
+        val moves: Int,
+        /** Niveaux restants avant le prochain coffre (campagne seulement). */
         val toChest: Int,
-        /** Gare dont le coffre vient de s'ouvrir, ou -1. */
+        /** Monde dont le coffre vient de s'ouvrir, ou -1. */
         val chest: Int,
         /** Nouveauté qui arrive au niveau suivant. */
         val unlocks: Feature?,
-        /** Série de jours après ce départ du jour, ou 0 sur la route. */
+        /** Série de jours après ce collier du jour, ou 0 sur la campagne. */
         val streak: Int,
     ) : Overlay
 
@@ -43,33 +46,46 @@ sealed interface Overlay {
     ) : Overlay
 }
 
-/** Un minibus touché alors qu'il est bloqué : l'écran montre par quoi. */
-data class BlockedTap(
-    val busId: Int,
-    val by: Blocker,
-    /** Change à chaque toucher, pour rejouer l'effet. */
+/** Un geste refusé : l'écran montre quel fil et dit pourquoi. */
+data class RefusedTap(
+    val strand: Int,
+    val reason: Refusal,
+    /** Change à chaque refus, pour rejouer l'effet. */
     val stamp: Int,
 )
 
 data class GameUiState(
     val mode: GameMode,
     val game: GameState,
+    /** Fil dont la perle du bout est levée (premier toucher), ou `null`. */
+    val selected: Int? = null,
+    /** Fils qui peuvent recevoir la perle levée : aperçu avant de la poser. */
+    val targets: List<Int> = emptyList(),
     val canUndo: Boolean = false,
+    /** Gestes joués depuis le début du niveau. */
+    val moves: Int = 0,
     /** La position ne peut plus être gagnée : le bouton Annuler se signale. */
     val deadEnd: Boolean = false,
     val hint: Hint? = null,
-    val blocked: BlockedTap? = null,
+    val refused: RefusedTap? = null,
     val lesson: Lesson? = null,
-    /** Minibus montré par la main du tutoriel. */
-    val pointAt: Int? = null,
+    /** Coup montré par la main du tutoriel (d'abord le fil de départ, puis celui d'arrivée). */
+    val pointAt: Move? = null,
     val overlay: Overlay = Overlay.None,
-    /** Prochaine nouveauté de la route, annoncée sous le plateau. */
+    /** Prochaine nouveauté de la campagne, annoncée sous le plateau. */
     val upcoming: Feature? = null,
-)
+) {
+    /** Fil que la main ou l'indice désigne maintenant : le départ, ou l'arrivée une fois la perle levée. */
+    val guide: Int?
+        get() {
+            val move = (hint as? Hint.Play)?.move ?: pointAt ?: return null
+            return if (selected == move.from) move.to else move.from
+        }
+}
 
 sealed interface GameEvent {
-    data class BusTapped(
-        val busId: Int,
+    data class StrandTapped(
+        val strand: Int,
     ) : GameEvent
 
     data object UndoClicked : GameEvent
@@ -92,14 +108,19 @@ sealed interface GameEvent {
 
 /** Sons et vibrations du plateau (fournis par l'appli, muets en test). */
 interface BoardFeedback {
-    fun exit()
+    /** La perle du bout se lève. */
+    fun lift()
 
-    /** Un voyageur s'assoit ; [step] monte à chaque voyageur du même minibus. */
-    fun hop(step: Int)
+    /** La perle se pose ; [step] monte avec sa hauteur sur le fil. */
+    fun land(step: Int)
 
-    fun depart()
+    /** Un collier est fini : son fermoir se referme. */
+    fun close()
 
-    fun blocked()
+    /** Un fermoir s'ouvre. */
+    fun unlock()
+
+    fun refused()
 
     fun undo()
 
@@ -110,13 +131,15 @@ interface BoardFeedback {
     fun lose()
 
     object Silent : BoardFeedback {
-        override fun exit() = Unit
+        override fun lift() = Unit
 
-        override fun hop(step: Int) = Unit
+        override fun land(step: Int) = Unit
 
-        override fun depart() = Unit
+        override fun close() = Unit
 
-        override fun blocked() = Unit
+        override fun unlock() = Unit
+
+        override fun refused() = Unit
 
         override fun undo() = Unit
 

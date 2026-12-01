@@ -2,6 +2,8 @@ package dev.kevin.kevperle.data.save
 
 import dev.kevin.kevperle.domain.model.DailyProgress
 import dev.kevin.kevperle.domain.model.GameSettings
+import dev.kevin.kevperle.domain.model.Level
+import dev.kevin.kevperle.domain.model.Move
 import dev.kevin.kevperle.domain.model.Progress
 import dev.kevin.kevperle.domain.session.SavedRun
 import dev.kevin.kit.save.Lenient
@@ -24,7 +26,7 @@ object ProgressFormat : SaveFormat<Progress> {
     override val migrations: Map<Int, (JsonObject) -> JsonObject> = emptyMap()
 
     private const val MAX_LEVEL = 100_000L
-    private const val MAX_MOVES = 60
+    private const val MAX_MOVES = 2_000
     private const val MAX_COUNT = 9_999L
     private const val MAX_DAY = 1_000_000L
     private const val MAX_WRITES = 1_000_000_000_000L
@@ -64,15 +66,26 @@ object ProgressFormat : SaveFormat<Progress> {
         )
     }
 
+    /** Une partie en cours : coups « [départ, arrivée] » ; un coup abîmé arrête la liste là. */
     private fun run(e: JsonElement?): SavedRun? {
         val o = e as? JsonObject ?: return null
-        val moves = (o["moves"] as? JsonArray)?.mapNotNull { Lenient.integer(it)?.toInt()?.takeIf { id -> id in 0 until MAX_MOVES } }
-        if (moves.isNullOrEmpty() || moves.size > MAX_MOVES) return null
+        val raw = (o["moves"] as? JsonArray) ?: return null
+        if (raw.isEmpty() || raw.size > MAX_MOVES) return null
+        val moves = raw.map(::move).takeWhile { it != null }.filterNotNull()
+        if (moves.isEmpty()) return null
         return SavedRun(
             moves = moves,
             undos = Lenient.int(o["undos"], 0, MAX_COUNT, 0).toInt(),
             hints = Lenient.int(o["hints"], 0, MAX_COUNT, 0).toInt(),
         )
+    }
+
+    private fun move(e: JsonElement): Move? {
+        val pair = e as? JsonArray ?: return null
+        if (pair.size != 2) return null
+        val from = Lenient.integer(pair[0])?.toInt()?.takeIf { it in 0 until Level.MAX_STRANDS } ?: return null
+        val to = Lenient.integer(pair[1])?.toInt()?.takeIf { it in 0 until Level.MAX_STRANDS } ?: return null
+        return Move(from, to)
     }
 
     override fun encode(data: Progress): String =
@@ -104,7 +117,19 @@ object ProgressFormat : SaveFormat<Progress> {
 
     private fun encodeRun(run: SavedRun): JsonObject =
         buildJsonObject {
-            put("moves", buildJsonArray { run.moves.forEach { add(JsonPrimitive(it)) } })
+            put(
+                "moves",
+                buildJsonArray {
+                    run.moves.forEach { m ->
+                        add(
+                            buildJsonArray {
+                                add(JsonPrimitive(m.from))
+                                add(JsonPrimitive(m.to))
+                            },
+                        )
+                    }
+                },
+            )
             put("undos", run.undos)
             put("hints", run.hints)
         }
