@@ -19,7 +19,7 @@ internal class Board private constructor(
 ) {
     fun encode(
         state: GameState,
-    ): Array<String> = Array(state.piles.size) { i -> String(CharArray(state.piles[i].size) { j -> letter(state.piles[i][j]) }) }
+    ): Array<String> = Array(state.piles.size) { i -> CharArray(state.piles[i].size) { j -> letter(state.piles[i][j]) }.concatToString() }
 
     private fun closed(pile: String): Boolean {
         if (pile.isEmpty()) return false
