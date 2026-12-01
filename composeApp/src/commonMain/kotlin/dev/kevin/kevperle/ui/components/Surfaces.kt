@@ -66,7 +66,7 @@ fun Panel(
     )
 }
 
-/** Écran secondaire (réglages, carnet) : bouton retour, titre, contenu centré de largeur bornée. */
+/** Écran secondaire (réglages, écrin) : bouton retour, titre, contenu centré de largeur bornée. */
 @Composable
 fun MenuScaffold(
     title: String,

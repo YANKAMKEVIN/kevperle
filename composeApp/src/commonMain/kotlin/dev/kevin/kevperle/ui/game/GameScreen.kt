@@ -52,7 +52,7 @@ fun GameScreenContent(
                 state = state,
                 scene = scene,
                 now = now,
-                onTap = { onEvent(GameEvent.BusTapped(it)) },
+                onTap = { onEvent(GameEvent.StrandTapped(it)) },
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )
             GameToolBar(state, onEvent)

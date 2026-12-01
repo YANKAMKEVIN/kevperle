@@ -3,7 +3,6 @@ package dev.kevin.kevperle.ui.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -12,14 +11,17 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import dev.kevin.kevperle.domain.model.Kind
+import dev.kevin.kevperle.ui.game.drawBeadMark
 import dev.kevin.kevperle.ui.theme.PerleColors
 
-/** Humeurs de Zémi, le minibus mascotte. */
+/** Humeurs d'Awa, la pintade perlière mascotte. */
 enum class Mood { HAPPY, CHEER, SAD }
 
 /**
- * Zémi, le minibus jaune vu de face : ses phares sont ses yeux, sa calandre sa bouche, et sa galerie
- * déborde de bagages. Dessiné en code, il reste net à toutes les tailles et suit l'humeur du moment.
+ * Awa, la pintade perlière : plumage ardoise semé de points blancs (des perles, déjà), casque de corne,
+ * barbillons rouges, et autour du cou le collier qu'elle vient d'enfiler. Dessinée en code, elle reste
+ * nette à toutes les tailles : contente à l'accueil, ailes levées à la victoire, tête basse à l'échec.
  */
 @Composable
 fun Mascot(
@@ -40,83 +42,123 @@ private fun DrawScope.drawMascot(mood: Mood) {
         y: Float,
     ) = Offset(left + x * u, top + y * u)
 
-    fun box(
+    fun oval(
         color: Color,
         x: Float,
         y: Float,
         w: Float,
         h: Float,
-        r: Float,
-    ) = drawRoundRect(color, at(x, y), Size(w * u, h * u), CornerRadius(r * u))
+    ) = drawOval(color, at(x - w / 2, y - h / 2), Size(w * u, h * u))
 
-    // Ombre au sol et roues.
-    drawOval(PerleColors.Shadow, at(14f, 88f), Size(72 * u, 9 * u))
-    box(PerleColors.Glass, 20f, 78f, 14f, 13f, 4f)
-    box(PerleColors.Glass, 66f, 78f, 14f, 13f, 4f)
-    // Bagages sur la galerie.
-    box(MascotColors.Bundle1, 24f, 9f, 20f, 15f, 5f)
-    box(MascotColors.Bundle2, 42f, 4f, 22f, 20f, 6f)
-    box(MascotColors.Bundle3, 62f, 11f, 15f, 13f, 5f)
-    drawLine(PerleColors.Ink, at(26f, 16f), at(42f, 16f), 1.6f * u, StrokeCap.Round)
-    drawLine(PerleColors.Ink, at(53f, 5f), at(53f, 23f), 1.6f * u, StrokeCap.Round)
-    box(PerleColors.Ink, 18f, 22f, 64f, 5f, 2.5f)
-    // Carrosserie.
-    box(MascotColors.BodyDark, 12f, 25f, 76f, 62f, 16f)
-    box(MascotColors.Body, 14.5f, 27.5f, 71f, 55f, 14f)
-    box(PerleColors.White.copy(alpha = 0.35f), 19f, 30.5f, 30f, 3f, 1.5f)
-    // Pare-brise.
-    box(PerleColors.Glass, 20f, 34f, 60f, 21f, 8f)
-    drawLine(PerleColors.White.copy(alpha = 0.3f), at(29f, 51f), at(40f, 38f), 3.5f * u, StrokeCap.Round)
-    drawLine(PerleColors.White.copy(alpha = 0.2f), at(37f, 51f), at(46f, 40f), 2f * u, StrokeCap.Round)
-    // Phares : les yeux.
+    val sad = mood == Mood.SAD
+    val headY = if (sad) 38f else 33f
+    // Ombre au sol et pattes.
+    oval(PerleColors.Shadow, 50f, 94f, 62f, 7f)
+    for (x in listOf(42f, 58f)) {
+        drawLine(MascotColors.Leg, at(x, 82f), at(x, 93f), 3f * u, StrokeCap.Round)
+        drawLine(MascotColors.Leg, at(x, 93f), at(x - 4f, 95f), 2.4f * u, StrokeCap.Round)
+        drawLine(MascotColors.Leg, at(x, 93f), at(x + 4f, 95f), 2.4f * u, StrokeCap.Round)
+    }
+    // Ailes : au repos, levées de joie, ou tombantes.
+    val wingY =
+        when (mood) {
+            Mood.HAPPY -> 64f
+            Mood.CHEER -> 48f
+            Mood.SAD -> 72f
+        }
+    oval(MascotColors.BodyDark, 17f, wingY, 20f, 30f)
+    oval(MascotColors.BodyDark, 83f, wingY, 20f, 30f)
+    // Corps rond, semé de perles blanches.
+    oval(MascotColors.BodyDark, 50f, 66f, 68f, 50f)
+    oval(MascotColors.Body, 50f, 65f, 64f, 46f)
+    speckles(left, top, u)
+    // Cou et tête nue, bleu pâle.
+    oval(MascotColors.Neck, 50f, headY + 12f, 18f, 16f)
+    drawCircle(MascotColors.Face, 15f * u, at(50f, headY))
+    // Casque de corne.
+    val casque =
+        Path().apply {
+            moveTo(left + 44f * u, top + (headY - 12f) * u)
+            quadraticTo(left + 50f * u, top + (headY - 28f) * u, left + 56f * u, top + (headY - 12f) * u)
+            close()
+        }
+    drawPath(casque, MascotColors.Casque)
+    // Collier de perles autour du cou : une perle de chaque sorte, chacune avec sa forme.
+    Kind.entries.forEachIndexed { i, kind ->
+        val t = i / (Kind.entries.size - 1f)
+        val x = 36f + t * 28f
+        val y = headY + 15f + 4f * (1f - (2f * t - 1f) * (2f * t - 1f))
+        drawBeadMark(kind, at(x, y), 6.8f * u)
+    }
+    // Yeux.
     val gaze =
         when (mood) {
             Mood.HAPPY -> Offset.Zero
-            Mood.CHEER -> Offset(0f, -1.6f * u)
-            Mood.SAD -> Offset(0f, 1.8f * u)
+            Mood.CHEER -> Offset(0f, -1.2f * u)
+            Mood.SAD -> Offset(0f, 1.4f * u)
         }
-    for (x in listOf(30f, 70f)) {
-        drawCircle(MascotColors.BodyDark, 9.5f * u, at(x, 67f))
-        drawCircle(PerleColors.White, 8f * u, at(x, 67f))
-        drawCircle(PerleColors.Ink, 4.2f * u, at(x, 67f) + gaze)
-        drawCircle(PerleColors.White, 1.5f * u, at(x - 1.6f, 65.2f) + gaze)
+    for (x in listOf(43.5f, 56.5f)) {
+        drawCircle(PerleColors.White, 4.6f * u, at(x, headY - 2f))
+        drawCircle(PerleColors.Ink, 2.6f * u, at(x, headY - 2f) + gaze)
+        drawCircle(PerleColors.White, 0.9f * u, at(x - 0.9f, headY - 3.1f) + gaze)
     }
-    if (mood == Mood.SAD) {
-        drawLine(PerleColors.Ink, at(21f, 56.5f), at(36f, 59.5f), 2.4f * u, StrokeCap.Round)
-        drawLine(PerleColors.Ink, at(79f, 56.5f), at(64f, 59.5f), 2.4f * u, StrokeCap.Round)
+    if (sad) {
+        drawLine(PerleColors.Ink, at(38.5f, headY - 9f), at(46f, headY - 7f), 1.8f * u, StrokeCap.Round)
+        drawLine(PerleColors.Ink, at(61.5f, headY - 9f), at(54f, headY - 7f), 1.8f * u, StrokeCap.Round)
     }
-    // Calandre : la bouche.
-    val mouth = Path()
-    when (mood) {
-        Mood.HAPPY -> {
-            mouth.moveTo(left + 43 * u, top + 68 * u)
-            mouth.quadraticTo(left + 50 * u, top + 76 * u, left + 57 * u, top + 68 * u)
-            drawPath(mouth, PerleColors.Ink, style = Stroke(2.8f * u, cap = StrokeCap.Round))
+    // Barbillons rouges et bec (ouvert de joie à la victoire).
+    oval(MascotColors.Wattle, 45.5f, headY + 10f, 5f, 7f)
+    oval(MascotColors.Wattle, 54.5f, headY + 10f, 5f, 7f)
+    val beak =
+        Path().apply {
+            moveTo(left + 46f * u, top + (headY + 2f) * u)
+            lineTo(left + 54f * u, top + (headY + 2f) * u)
+            lineTo(left + 50f * u, top + (headY + 8f) * u)
+            close()
         }
-        Mood.CHEER -> {
-            mouth.moveTo(left + 42 * u, top + 66 * u)
-            mouth.quadraticTo(left + 50 * u, top + 82 * u, left + 58 * u, top + 66 * u)
-            mouth.close()
-            drawPath(mouth, PerleColors.Ink)
-            drawOval(MascotColors.Tongue, at(46.5f, 71f), Size(7 * u, 4.5f * u))
-        }
-        Mood.SAD -> {
-            mouth.moveTo(left + 44 * u, top + 74 * u)
-            mouth.quadraticTo(left + 50 * u, top + 68 * u, left + 56 * u, top + 74 * u)
-            drawPath(mouth, PerleColors.Ink, style = Stroke(2.8f * u, cap = StrokeCap.Round))
+    drawPath(beak, MascotColors.Beak)
+    if (mood == Mood.CHEER) {
+        val open =
+            Path().apply {
+                moveTo(left + 47f * u, top + (headY + 5f) * u)
+                lineTo(left + 53f * u, top + (headY + 5f) * u)
+                lineTo(left + 50f * u, top + (headY + 7f) * u)
+                close()
+            }
+        drawPath(open, PerleColors.Ink)
+    }
+    drawPath(beak, MascotColors.BeakLine, style = Stroke(0.8f * u))
+}
+
+/** Le plumage de pintade : des points blancs en quinconce, dans l'ovale du corps. */
+private fun DrawScope.speckles(
+    left: Float,
+    top: Float,
+    u: Float,
+) {
+    for (row in 0 until DOT_ROWS) {
+        val y = 60f + row * 7f
+        var x = 26f + if (row % 2 == 0) 0f else 4f
+        while (x < 75f) {
+            val inside = (x - 50f) * (x - 50f) / 900f + (y - 66f) * (y - 66f) / 420f < 1f
+            if (inside) drawCircle(MascotColors.Dot, 1.6f * u, Offset(left + x * u, top + y * u))
+            x += 8f
         }
     }
-    // Pare-chocs.
-    box(PerleColors.Ink, 15f, 80f, 70f, 6.5f, 3.2f)
 }
 
 private object MascotColors {
-    val Body = Color(0xFFFFC62E)
-    val BodyDark = Color(0xFFC98A06)
-    val Bundle1 = Color(0xFF45ADF7)
-    val Bundle2 = Color(0xFFF06BB0)
-    val Bundle3 = Color(0xFF1E9450)
-    val Tongue = Color(0xFFFF7A6B)
+    val Body = Color(0xFF46546A)
+    val BodyDark = Color(0xFF2C3544)
+    val Dot = Color(0xE6FFFFFF)
+    val Neck = Color(0xFF9FC1D6)
+    val Face = Color(0xFFCFE3EE)
+    val Casque = Color(0xFFC9A15A)
+    val Wattle = Color(0xFFD8402E)
+    val Beak = Color(0xFFF2D9A0)
+    val BeakLine = Color(0xFF9C7A3C)
+    val Leg = Color(0xFF7A8FA0)
 }
 
 private const val UNITS = 100f
+private const val DOT_ROWS = 4

@@ -28,7 +28,7 @@ object PerleIcons {
                 "l2.400 1 2-3.500z",
         )
     }
-    val Album: ImageVector by lazy { stroke("carnet", "M6 3h11a2 2 0 012 2v16H8a2 2 0 01-2-2z", "M6 17h13", "M10 7h5", "M10 11h5") }
+    val Album: ImageVector by lazy { stroke("ecrin", "M4 10h16v9a1 1 0 01-1 1H5a1 1 0 01-1-1z", "M4 10l2-5h12l2 5", "M12 13v3") }
     val Lock: ImageVector by lazy {
         stroke("cadenas", "M7 11h10a2 2 0 012 2v6a2 2 0 01-2 2H7a2 2 0 01-2-2v-6a2 2 0 012-2z", "M8 11V7a4 4 0 018 0v4")
     }

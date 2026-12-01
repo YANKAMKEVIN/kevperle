@@ -35,7 +35,11 @@ fun DrawScope.drawBead(
 ) {
     if (alpha <= 0f) return
     scale(squash.coerceAtLeast(MIN_SQUASH), 1f, center) {
-        drawCircle(PerleColors.Shadow.copy(alpha = PerleColors.Shadow.alpha * alpha), size * SHADOW_R, center + Offset(0f, size * SHADOW_DY))
+        drawCircle(
+            PerleColors.Shadow.copy(alpha = PerleColors.Shadow.alpha * alpha),
+            size * SHADOW_R,
+            center + Offset(0f, size * SHADOW_DY),
+        )
         if (kind == null) {
             hidden(center, size, alpha)
         } else {

@@ -23,6 +23,7 @@ import dev.kevin.kevperle.domain.campaign.Campaign
 import dev.kevin.kevperle.domain.campaign.Daily
 import dev.kevin.kevperle.domain.model.GameState
 import dev.kevin.kevperle.domain.model.Level
+import dev.kevin.kevperle.domain.model.Move
 import dev.kevin.kevperle.domain.model.MoveResult
 import dev.kevin.kevperle.domain.model.Progress
 import dev.kevin.kevperle.domain.model.Status
@@ -50,7 +51,7 @@ import kotlin.time.Duration.Companion.minutes
 
 /**
  * Parcours de l'interface complète (bureau, écran de téléphone en portrait) : du premier lancement au
- * premier coffre, avec blocage, échec annulé, pause, reprise, départ du jour, carnet et réglages.
+ * premier coffre, avec geste refusé, échec annulé, pause, reprise, collier du jour, écrin et réglages.
  * Puis les contrôles d'ergonomie de la grille QA : écrans avant de jouer, taille des cibles, place du
  * bouton principal, aucun toucher sans effet.
  */
@@ -91,32 +92,38 @@ class AppJourneyTest {
         waitForIdle()
     }
 
-    private fun solution(level: Level): List<Int> = Solver.solve(Rules.initial(level)).moves
+    private fun solution(level: Level): List<Move> = Solver.solve(Rules.initial(level)).moves
 
-    /** Une suite de coups qui mène à l'échec, s'il en existe une courte. */
+    /** Une suite de coups qui bloque toutes les perles, s'il en existe une courte. */
     private fun losingLine(
         state: GameState,
         depth: Int,
-    ): List<Int>? {
+    ): List<Move>? {
         if (state.status == Status.LOST) return emptyList()
         if (depth == 0 || state.status != Status.PLAYING) return null
-        for (id in Rules.exitable(state)) {
-            val next = (Rules.tap(state, id) as MoveResult.Moved).state
-            losingLine(next, depth - 1)?.let { return listOf(id) + it }
+        for (move in Rules.legalMoves(state)) {
+            val next = (Rules.move(state, move) as MoveResult.Moved).state
+            losingLine(next, depth - 1)?.let { return listOf(move) + it }
         }
         return null
     }
 
+    /** Le geste du jeu : toucher le fil de départ, puis celui d'arrivée. */
+    private fun ComposeUiTest.play(move: Move) {
+        tap("fil-${move.from}")
+        tap("fil-${move.to}")
+    }
+
     private fun ComposeUiTest.win(
         level: Level,
-        moves: List<Int> = solution(level),
+        moves: List<Move> = solution(level),
     ) {
-        moves.forEach { tap("bus-$it") }
+        moves.forEach { play(it) }
         waitTag("victoire")
     }
 
     @Test
-    fun `du premier lancement au premier coffre, puis depart du jour, carnet et reglages`() =
+    fun `du premier lancement au premier coffre, puis collier du jour, ecrin et reglages`() =
         runComposeUiTest(testTimeout = TEST_TIMEOUT) {
             setContent { Phone { App() } }
             firstLevels()
@@ -127,48 +134,48 @@ class AppJourneyTest {
             albumAndSettings()
         }
 
-    /** Un écran, un bouton : le premier niveau se gagne en un geste. Puis un minibus bloqué le dit. */
+    /** Un écran, un bouton : le premier niveau se gagne en un geste. Puis un geste refusé le dit. */
     private fun ComposeUiTest.firstLevels() {
         waitTag("ecran-accueil")
         assertFalse(exists("jour"))
         tap("jouer")
         waitTag("ecran-partie")
         assertTrue(exists("conseil"))
-        tap("bus-0")
+        assertEquals(listOf(Move(1, 0)), solution(Campaign.level(1)))
+        play(Move(1, 0))
         waitTag("victoire")
         assertEquals(2, progress.level)
         assertEquals(listOf(3), progress.stars)
         next()
 
-        val two = Campaign.level(2)
-        val blocked = two.buses.first { !Rules.canExit(Rules.initial(two), it.id) }
-        tap("bus-${blocked.id}")
+        // Niveau 2 : l'indigo du bout du premier fil ne va pas sur le corail du troisième.
+        play(Move(0, 2))
         assertTrue(exists("conseil"))
         assertNull(progress.run)
-        for (n in 2..LAST_LESSON) {
+        for (n in 2 until TRAP) {
             win(Campaign.level(n))
             next()
         }
     }
 
-    /** Niveau 5 : un échec s'explique et s'annule d'un toucher ; puis on recommence et on gagne. */
+    /** Niveau 4, le piège : un échec s'explique et s'annule d'un toucher ; puis on recommence et on gagne. */
     private fun ComposeUiTest.failThenUndo() {
-        val five = Campaign.level(LAST_LESSON + 1)
-        assertNotNull(losingLine(Rules.initial(five), LOSS_DEPTH)).forEach { tap("bus-$it") }
+        val trap = Campaign.level(TRAP)
+        assertNotNull(losingLine(Rules.initial(trap), LOSS_DEPTH)).forEach { play(it) }
         waitTag("echec")
         tap("annuler-dernier")
         waitGone("echec")
-        tap("recommencer")
+        // Le seul coup est annulé : la partie repart de zéro, plus rien à sauvegarder.
         assertNull(progress.run)
-        win(five)
+        win(trap)
         next()
     }
 
-    /** Niveau 6 : un coup, pause, accueil ; la partie est gardée et reprend là où elle en était. */
+    /** Niveau 5 : un coup, pause, accueil ; la partie est gardée et reprend là où elle en était. */
     private fun ComposeUiTest.pauseThenResume() {
-        val level = Campaign.level(LAST_LESSON + 2)
+        val level = Campaign.level(TRAP + 1)
         val moves = solution(level)
-        tap("bus-${moves.first()}")
+        play(moves.first())
         tap("pause")
         waitTag("pause-fenetre")
         tap("reprendre")
@@ -180,7 +187,7 @@ class AppJourneyTest {
         assertTrue(exists("jour"))
         tap("jouer")
         waitTag("ecran-partie")
-        assertFalse(exists("bus-${moves.first()}"))
+        assertEquals(listOf(moves.first()), progress.run?.moves)
         tap("indice")
         waitUntil(timeoutMillis = TIMEOUT) { progress.run?.hints == 1 }
         win(level, moves.drop(1))
@@ -188,9 +195,9 @@ class AppJourneyTest {
         next()
     }
 
-    /** Jusqu'au niveau 10 : le coffre de la première gare s'ouvre. */
+    /** Jusqu'au niveau 10 : le coffre du premier monde s'ouvre. */
     private fun ComposeUiTest.reachFirstChest() {
-        for (n in LAST_LESSON + 3..Campaign.STAGE) {
+        for (n in TRAP + 2..Campaign.STAGE) {
             win(Campaign.level(n))
             if (n < Campaign.STAGE) next()
         }
@@ -200,7 +207,7 @@ class AppJourneyTest {
         waitTag("ecran-accueil")
     }
 
-    /** Départ du jour : une victoire fait naître la série, puis il se ferme jusqu'à demain. */
+    /** Collier du jour : une victoire fait naître la série, puis il se ferme jusqu'à demain. */
     private fun ComposeUiTest.dailyRun() {
         val day = GlobalContext.get().get<TodayUseCase>()()
         tap("jour")
@@ -214,9 +221,9 @@ class AppJourneyTest {
     }
 
     private fun ComposeUiTest.albumAndSettings() {
-        tap("carnet")
-        waitTag("ecran-carnet")
-        assertTrue(exists("gare-0"))
+        tap("ecrin")
+        waitTag("ecran-ecrin")
+        assertTrue(exists("monde-0"))
         tap("retour")
         waitTag("ecran-accueil")
         tap("reglages")
@@ -248,13 +255,13 @@ class AppJourneyTest {
             // Un toucher, et on joue : le plateau est le deuxième écran.
             tap("jouer")
             waitTag("ecran-partie")
-            assertTrue(exists("bus-0"))
+            assertTrue(exists("fil-0"))
             assertTargets("niveau 1")
             tap("pause")
             waitTag("pause-fenetre")
             assertTargets("pause")
             tap("reprendre")
-            tap("bus-0")
+            play(Move(1, 0))
             waitTag("victoire")
             assertTargets("victoire")
         }
@@ -272,7 +279,7 @@ class AppJourneyTest {
                 assertTargets("niveau $level")
                 val lost = losingLine(Rules.initial(Campaign.level(level)), LOSS_DEPTH)
                 if (lost != null) {
-                    lost.forEach { tap("bus-$it") }
+                    lost.forEach { play(it) }
                     waitTag("echec")
                     assertTargets("échec du niveau $level")
                     tap("rejouer")
@@ -292,7 +299,7 @@ class AppJourneyTest {
             waitTag("ecran-accueil")
             val clickable = onAllNodes(hasClickAction()).fetchSemanticsNodes().size
             val destinations =
-                listOf("jouer" to "ecran-partie", "jour" to "ecran-partie", "carnet" to "ecran-carnet", "reglages" to "ecran-reglages")
+                listOf("jouer" to "ecran-partie", "jour" to "ecran-partie", "ecrin" to "ecran-ecrin", "reglages" to "ecran-reglages")
             assertEquals(destinations.size, clickable)
             destinations.forEach { (button, screen) ->
                 tap(button)
@@ -321,7 +328,7 @@ class AppJourneyTest {
     private companion object {
         const val TIMEOUT = 20_000L
         const val LOSS_DEPTH = 8
-        const val LAST_LESSON = 4
+        const val TRAP = 4
         const val MIN_TARGET = 44
         const val MAIN_WIDTH = 240
         const val MAIN_HEIGHT = 52

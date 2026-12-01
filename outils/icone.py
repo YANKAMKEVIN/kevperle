@@ -3,10 +3,12 @@
 
     python3 outils/icone.py     # régénère les icônes Android et iOS (déterministe)
 
-L'icône est le visage de Zémi, le minibus mascotte (le même dessin que dans le jeu, voir
-ui/components/Mascot.kt) : pas de texte, lisible à 48 px. `--saison` ajoute la variante de fin d'année.
+L'icône est Awa, la pintade perlière mascotte, son collier au cou (le même dessin que dans le jeu,
+voir ui/components/Mascot.kt) : pas de texte, lisible à 48 px. La variante de saison (vitrine/icone-saison-*)
+lui noue un foulard de fête et pose une étoile sur son casque.
 """
 import json
+import math
 import pathlib
 import subprocess
 import sys
@@ -20,61 +22,111 @@ IOS = ROOT / "iosApp/iosApp/Assets.xcassets"
 VITRINE = ROOT / "vitrine"
 
 INK = "#4A2B1A"
-GLASS = "#23344A"
-BODY = "#FFC62E"
-BODY_DARK = "#C98A06"
-ACTION = "#0E9384"
-ACTION_LIGHT = "#3CC9B8"
-SAND = "#F7EAD2"
+BODY = "#46546A"
+BODY_DARK = "#2C3544"
+NECK = "#9FC1D6"
+FACE = "#CFE3EE"
+CASQUE = "#C9A15A"
+WATTLE = "#D8402E"
+BEAK = "#F2D9A0"
+BEAK_LINE = "#9C7A3C"
+LEG = "#7A8FA0"
+ACTION = "#006D5B"
+ACTION_LIGHT = "#3FA88F"
+# Les sept perles du jeu (palette du moteur), dans l'ordre des sortes, et leur contour.
+PERLES = [
+    ("#E2553F", "#9E2E1C"),
+    ("#2B3F9E", "#17235E"),
+    ("#F7C31E", "#A87C00"),
+    ("#2E9E5B", "#16613A"),
+    ("#B03A8C", "#6E1D57"),
+    ("#5CC8E8", "#1F7E9C"),
+    ("#7A4A26", "#4A2A12"),
+]
 
 
-def zemi(saison: bool = False) -> str:
-    """Zémi dans un repère de 100 x 100 (mêmes cotes que Mascot.kt, humeur joyeuse)."""
-    bundles = (
-        '<rect x="24" y="9" width="20" height="15" rx="5" fill="#45ADF7"/>'
-        '<rect x="42" y="4" width="22" height="20" rx="6" fill="#F06BB0"/>'
-        '<rect x="62" y="11" width="15" height="13" rx="5" fill="#1E9450"/>'
-        f'<path d="M26 16H42M53 5V23" stroke="{INK}" stroke-width="1.6" stroke-linecap="round"/>'
-    )
-    if saison:
-        bundles = (
-            '<rect x="24" y="9" width="20" height="15" rx="3" fill="#AE1D24"/>'
-            '<rect x="42" y="4" width="22" height="20" rx="3" fill="#1E9450"/>'
-            '<rect x="62" y="11" width="15" height="13" rx="3" fill="#F06BB0"/>'
-            '<path d="M34 9V24M24 16H44M53 4V24M42 13H64M69.500 11V24M62 17H77" stroke="#FFF3C4" stroke-width="2.200"/>'
-            '<path d="M49 4c-3-5-9-1-4 1.500M57 4c3-5 9-1 4 1.500" stroke="#FFF3C4" stroke-width="2" fill="none" stroke-linecap="round"/>'
+def perle(i: int, x: float, y: float, d: float) -> str:
+    """Une perle de la sorte [i], avec sa forme (ronde, losange, carrée, triangle, goutte, six pans, fleur)."""
+    fill, line = PERLES[i % len(PERLES)]
+    h = d / 2
+    style = f'fill="{fill}" stroke="{line}" stroke-width="{d * 0.08:.2f}" stroke-linejoin="round"'
+    if i == 0:
+        return f'<circle cx="{x}" cy="{y}" r="{h * 0.92:.2f}" {style}/>'
+    if i == 1:
+        return f'<path d="M{x} {y - h}L{x + h * 0.9} {y}L{x} {y + h}L{x - h * 0.9} {y}Z" {style}/>'
+    if i == 2:
+        s = h * 0.82
+        return f'<rect x="{x - s:.2f}" y="{y - s:.2f}" width="{2 * s:.2f}" height="{2 * s:.2f}" rx="{h * 0.22:.2f}" {style}/>'
+    if i == 3:
+        return f'<path d="M{x} {y - h * 0.95}L{x + h * 0.98} {y + h * 0.75}L{x - h * 0.98} {y + h * 0.75}Z" {style}/>'
+    if i == 4:
+        return (
+            f'<path d="M{x} {y - h}C{x + h * 0.3} {y - h * 0.55} {x + h * 0.78} {y} {x + h * 0.78} {y + h * 0.35}'
+            f'C{x + h * 0.78} {y + h} {x - h * 0.78} {y + h} {x - h * 0.78} {y + h * 0.35}'
+            f'C{x - h * 0.78} {y} {x - h * 0.3} {y - h * 0.55} {x} {y - h}Z" {style}/>'
         )
-    eyes = "".join(
-        f'<circle cx="{x}" cy="67" r="9.500" fill="{BODY_DARK}"/><circle cx="{x}" cy="67" r="8" fill="#fff"/>'
-        f'<circle cx="{x}" cy="67" r="4.200" fill="{INK}"/><circle cx="{x - 1.6}" cy="65.200" r="1.500" fill="#fff"/>'
-        for x in (30, 70)
+    if i == 5:
+        pts = " ".join(
+            f"{x + math.cos(-math.pi / 2 + k * math.pi / 3) * h * 0.95:.2f},{y + math.sin(-math.pi / 2 + k * math.pi / 3) * h * 0.95:.2f}"
+            for k in range(6)
+        )
+        return f'<polygon points="{pts}" {style}/>'
+    petals = "".join(
+        f'<circle cx="{x + math.cos(-math.pi / 2 + k * 2 * math.pi / 5) * h * 0.52:.2f}" '
+        f'cy="{y + math.sin(-math.pi / 2 + k * 2 * math.pi / 5) * h * 0.52:.2f}" r="{h * 0.42:.2f}" {style}/>'
+        for k in range(5)
     )
-    garland = ""
+    return petals + f'<circle cx="{x}" cy="{y}" r="{h * 0.45:.2f}" fill="{fill}"/>'
+
+
+def awa(saison: bool = False) -> str:
+    """Awa la pintade dans un repère de 100 x 100 (mêmes cotes que Mascot.kt, humeur joyeuse)."""
+    hy = 33
+    dots = ""
+    for row in range(4):
+        y = 60 + row * 7
+        x = 26 + (4 if row % 2 else 0)
+        while x < 75:
+            if (x - 50) ** 2 / 900 + (y - 66) ** 2 / 420 < 1:
+                dots += f'<circle cx="{x}" cy="{y}" r="1.6" fill="#fff" opacity=".9"/>'
+            x += 8
+    legs = "".join(
+        f'<path d="M{x} 82V93M{x} 93l-4 2M{x} 93l4 2" stroke="{LEG}" stroke-width="2.6" stroke-linecap="round" fill="none"/>'
+        for x in (42, 58)
+    )
+    collier = "".join(perle(i, 36 + i / 6 * 28, hy + 15 + 4 * (1 - (2 * i / 6 - 1) ** 2), 6.8) for i in range(7))
+    eyes = "".join(
+        f'<circle cx="{x}" cy="{hy - 2}" r="4.6" fill="#fff"/><circle cx="{x}" cy="{hy - 2}" r="2.6" fill="{INK}"/>'
+        f'<circle cx="{x - 0.9}" cy="{hy - 3.1}" r=".9" fill="#fff"/>'
+        for x in (43.5, 56.5)
+    )
+    chapeau = ""
     if saison:
-        garland = "".join(
-            f'<circle cx="{22 + i * 8}" cy="{55.8 + (1.6 if i % 2 else 0)}" r="1.700" fill="{c}"/>'
-            for i, c in enumerate(("#F06BB0", "#FFF3C4", "#45ADF7", "#FFF3C4", "#F07A1C", "#FFF3C4", "#3CC9B8", "#FFF3C4"))
+        # Fin d'année : un foulard de fête noué sur le casque et une étoile dorée.
+        chapeau = (
+            f'<path d="M36 {hy - 9}Q50 {hy - 22} 64 {hy - 9}Q50 {hy - 13} 36 {hy - 9}Z" fill="#AE1D24"/>'
+            f'<path d="M62 {hy - 11}l7 -3l-2 6Z" fill="#AE1D24"/>'
+            f'<path d="M50 {hy - 26}l2 4.2 4.6.6-3.4 3.2.9 4.6-4.1-2.3-4.1 2.3.9-4.6-3.4-3.2 4.6-.6Z" fill="#FFC53D" stroke="#C98A0B" stroke-width=".8"/>'
         )
     return (
-        '<ellipse cx="50" cy="92.500" rx="36" ry="4.500" fill="#301808" opacity=".2"/>'
-        f'<rect x="20" y="78" width="14" height="13" rx="4" fill="{GLASS}"/><rect x="66" y="78" width="14" height="13" rx="4" fill="{GLASS}"/>'
-        + bundles
-        + f'<rect x="18" y="22" width="64" height="5" rx="2.500" fill="{INK}"/>'
-        f'<rect x="12" y="25" width="76" height="62" rx="16" fill="{BODY_DARK}"/>'
-        f'<rect x="14.500" y="27.500" width="71" height="55" rx="14" fill="{BODY}"/>'
-        '<rect x="19" y="30.500" width="30" height="3" rx="1.500" fill="#fff" opacity=".35"/>'
-        f'<rect x="20" y="34" width="60" height="21" rx="8" fill="{GLASS}"/>'
-        '<path d="M29 51L40 38" stroke="#fff" stroke-width="3.500" stroke-linecap="round" opacity=".3"/>'
-        '<path d="M37 51L46 40" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".2"/>'
-        + garland
+        '<ellipse cx="50" cy="94" rx="31" ry="3.5" fill="#301808" opacity=".2"/>'
+        + legs
+        + f'<ellipse cx="17" cy="64" rx="10" ry="15" fill="{BODY_DARK}"/><ellipse cx="83" cy="64" rx="10" ry="15" fill="{BODY_DARK}"/>'
+        f'<ellipse cx="50" cy="66" rx="34" ry="25" fill="{BODY_DARK}"/><ellipse cx="50" cy="65" rx="32" ry="23" fill="{BODY}"/>'
+        + dots
+        + f'<ellipse cx="50" cy="{hy + 12}" rx="9" ry="8" fill="{NECK}"/>'
+        f'<circle cx="50" cy="{hy}" r="15" fill="{FACE}"/>'
+        f'<path d="M44 {hy - 12}Q50 {hy - 28} 56 {hy - 12}Z" fill="{CASQUE}"/>'
+        + chapeau
+        + collier
         + eyes
-        + f'<path d="M43 68Q50 76 57 68" stroke="{INK}" stroke-width="2.800" fill="none" stroke-linecap="round"/>'
-        f'<rect x="15" y="80" width="70" height="6.500" rx="3.200" fill="{INK}"/>'
+        + f'<ellipse cx="45.5" cy="{hy + 10}" rx="2.5" ry="3.5" fill="{WATTLE}"/><ellipse cx="54.5" cy="{hy + 10}" rx="2.5" ry="3.5" fill="{WATTLE}"/>'
+        f'<path d="M46 {hy + 2}H54L50 {hy + 8}Z" fill="{BEAK}" stroke="{BEAK_LINE}" stroke-width=".8"/>'
     )
 
 
 def fond(shape: str) -> str:
-    """Fond turquoise en dégradé, avec un halo clair derrière Zémi."""
+    """Fond émeraude en dégradé, avec un halo clair derrière Awa."""
     return (
         '<defs><radialGradient id="g" cx="50%" cy="42%" r="70%">'
         f'<stop offset="0" stop-color="{ACTION_LIGHT}"/><stop offset="1" stop-color="{ACTION}"/></radialGradient></defs>'
@@ -87,9 +139,9 @@ def svg(inner: str) -> str:
 
 
 def pose(scale: float, saison: bool = False, dy: float = 0.0) -> str:
-    """Zémi centré, à l'échelle [scale] du canevas."""
+    """Awa centrée, à l'échelle [scale] du canevas."""
     off = 50 * (1 - scale)
-    return f'<g transform="translate({off} {off + dy}) scale({scale})">{zemi(saison)}</g>'
+    return f'<g transform="translate({off} {off + dy}) scale({scale})">{awa(saison)}</g>'
 
 
 def icone(saison: bool = False) -> str:
@@ -97,7 +149,7 @@ def icone(saison: bool = False) -> str:
 
 
 def premier_plan() -> str:
-    """Icône adaptative : Zémi dans la zone sûre (66 % du canevas), fond fourni par le système."""
+    """Icône adaptative : Awa dans la zone sûre (66 % du canevas), fond fourni par le système."""
     return svg(pose(0.56, dy=0.8))
 
 
@@ -106,7 +158,7 @@ def arriere_plan() -> str:
 
 
 def demarrage() -> str:
-    """Écran de démarrage du système : Zémi seul, dans le disque central du canevas."""
+    """Écran de démarrage du système : Awa seule, dans le disque central du canevas."""
     return svg(pose(0.5, dy=0.8))
 
 

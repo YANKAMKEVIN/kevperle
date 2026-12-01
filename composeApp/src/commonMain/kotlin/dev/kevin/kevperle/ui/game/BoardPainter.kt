@@ -5,257 +5,215 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.translate
-import dev.kevin.kevperle.domain.model.Bus
-import dev.kevin.kevperle.domain.model.Dest
+import androidx.compose.ui.graphics.drawscope.scale
+import dev.kevin.kevperle.domain.model.Kind
 import dev.kevin.kevperle.domain.model.Level
 import dev.kevin.kevperle.scene.BoardGeometry
-import dev.kevin.kevperle.scene.Placement
-import dev.kevin.kevperle.ui.theme.DestColors
 import dev.kevin.kevperle.ui.theme.PerleColors
 import dev.kevin.kevperle.ui.theme.colors
-import dev.kevin.kevperle.ui.theme.glyph
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.sin
 
-/** Le décor fixe : le quai et ses places, le couloir de la file, la cour et ses étals. */
-fun DrawScope.drawStation(
+/**
+ * Le décor fixe du présentoir : un pagne tendu (losanges discrets, sans motif emprunté) et, pour
+ * chaque rangée, une barre de bois où les fils sont plantés.
+ */
+fun DrawScope.drawDisplay(
     g: BoardGeometry,
     level: Level,
 ) {
-    // Quai : une dalle claire et une place par minibus.
-    drawRect(PerleColors.Quay, Offset.Zero, Size(g.width, g.quayHeight))
-    drawLine(PerleColors.QuayLine, Offset(0f, g.quayHeight), Offset(g.width, g.quayHeight), g.quayCell * 0.08f)
-    val bayWidth = g.quayCell * 1.14f
-    for (slot in 0 until level.slots) {
-        drawRoundRect(
-            PerleColors.White.copy(alpha = 0.55f),
-            Offset(g.slotX(slot) - bayWidth / 2, g.quayCell * 0.04f),
-            Size(bayWidth, g.quayHeight - g.quayCell * 0.16f),
-            CornerRadius(g.quayCell * 0.2f),
-        )
-    }
-    // Couloir de la file.
-    drawRoundRect(
-        PerleColors.Paper.copy(alpha = 0.7f),
-        Offset(g.width * 0.02f, g.quayHeight + g.token * 0.1f),
-        Size(g.width * 0.96f, g.queueHeight - g.token * 0.16f),
-        CornerRadius(g.token * 0.5f),
-    )
-    // Cour.
-    val pad = g.cell * 0.1f
-    drawRoundRect(
-        PerleColors.SandLine,
-        Offset(g.yardLeft - pad, g.yardTop - pad),
-        Size(g.yardWidth + 2 * pad, g.yardHeight + 2 * pad),
-        CornerRadius(g.cell * 0.3f),
-    )
-    drawRoundRect(
-        PerleColors.SandDeep,
-        Offset(g.yardLeft - pad / 2, g.yardTop - pad / 2),
-        Size(g.yardWidth + pad, g.yardHeight + pad),
-        CornerRadius(g.cell * 0.26f),
-    )
-    for (x in 1 until level.width) {
-        for (y in 1 until level.height) {
-            drawCircle(PerleColors.SandLine, g.cell * 0.035f, Offset(g.yardLeft + x * g.cell, g.yardTop + y * g.cell))
+    val pad = g.bead * CLOTH_PAD
+    drawRoundRect(PerleColors.Cloth, Offset(pad, pad), Size(g.width - 2 * pad, g.height - 2 * pad), CornerRadius(g.bead * CLOTH_CORNER))
+    // Motif du pagne : de petits losanges en quinconce, ton sur ton.
+    val stepX = g.bead * MOTIF_STEP
+    val stepY = g.bead * MOTIF_STEP * MOTIF_RATIO
+    var row = 0
+    var y = pad + stepY / 2
+    while (y < g.height - pad) {
+        var x = pad + stepX / 2 + if (row % 2 == 0) 0f else stepX / 2
+        while (x < g.width - pad) {
+            drawPath(diamond(Offset(x, y), g.bead * MOTIF_SIZE), PerleColors.ClothMotif)
+            x += stepX
         }
+        y += stepY
+        row++
     }
-    level.blocks.forEach { drawStall(Offset(g.yardLeft + (it.x + 0.5f) * g.cell, g.yardTop + (it.y + 0.5f) * g.cell), g.cell) }
-}
-
-/** Les places libres du quai : en pointillé, rouges quand il n'en reste qu'une (jauge de danger). */
-fun DrawScope.drawFreeBays(
-    g: BoardGeometry,
-    free: List<Int>,
-) {
-    val bayWidth = g.quayCell * 1.14f
-    val color = if (free.size <= 1) PerleColors.Danger else PerleColors.QuayLine
-    val dash = PathEffect.dashPathEffect(floatArrayOf(g.quayCell * 0.22f, g.quayCell * 0.16f))
-    free.forEach { slot ->
-        drawRoundRect(
-            color,
-            Offset(g.slotX(slot) - bayWidth / 2, g.quayCell * 0.04f),
-            Size(bayWidth, g.quayHeight - g.quayCell * 0.16f),
-            CornerRadius(g.quayCell * 0.2f),
-            style = Stroke(g.quayCell * 0.06f, pathEffect = dash),
+    for (r in 0 until g.rows) {
+        val first = r * g.perRow
+        if (first >= level.size) break
+        val barY = g.barY(first)
+        val h = g.bead * BAR_HEIGHT
+        drawRoundRect(PerleColors.Shadow, Offset(pad, barY + h * BAR_SHADOW), Size(g.width - 2 * pad, h), CornerRadius(h / 2))
+        drawRoundRect(PerleColors.WoodDark, Offset(pad, barY), Size(g.width - 2 * pad, h), CornerRadius(h / 2))
+        drawRoundRect(PerleColors.Wood, Offset(pad, barY), Size(g.width - 2 * pad, h * BAR_FACE), CornerRadius(h / 2))
+        drawLine(
+            PerleColors.WoodLight,
+            Offset(pad + h, barY + h * BAR_GLINT),
+            Offset(g.width - pad - h, barY + h * BAR_GLINT),
+            h * BAR_GLINT_W,
         )
     }
 }
 
-/** Étal de marché : un auvent rayé rouge et blanc vu de dessus. */
-private fun DrawScope.drawStall(
-    center: Offset,
-    cell: Float,
-) {
-    val s = cell * 0.78f
-    val topLeft = Offset(center.x - s / 2, center.y - s / 2)
-    drawRoundRect(PerleColors.Shadow, topLeft + Offset(cell * 0.03f, cell * 0.06f), Size(s, s), CornerRadius(cell * 0.12f))
-    drawRoundRect(PerleColors.Paper, topLeft, Size(s, s), CornerRadius(cell * 0.12f))
-    val stripe = s / STALL_STRIPES
-    for (i in 0 until STALL_STRIPES step 2) {
-        drawRect(PerleColors.Danger, Offset(topLeft.x + i * stripe, topLeft.y + s * 0.08f), Size(stripe, s * 0.84f))
+/** Petit losange centré sur [c], de demi-diagonale [r]. */
+private fun diamond(
+    c: Offset,
+    r: Float,
+): Path =
+    Path().apply {
+        moveTo(c.x, c.y - r)
+        lineTo(c.x + r, c.y)
+        lineTo(c.x, c.y + r)
+        lineTo(c.x - r, c.y)
+        close()
     }
-    drawRoundRect(PerleColors.Ink, topLeft, Size(s, s), CornerRadius(cell * 0.12f), style = Stroke(cell * 0.05f))
+
+/**
+ * Un fil : planté dans la barre, il monte jusqu'à son bout ; chaque place libre est marquée d'un
+ * petit point, si bien que la longueur du fil se lit sans compter. [dx] le décale (sursaut).
+ */
+fun DrawScope.drawThread(
+    g: BoardGeometry,
+    strand: Int,
+    capacity: Int,
+    filled: Int,
+    dx: Float,
+    color: Color = PerleColors.Thread,
+) {
+    val x = g.strandX(strand) + dx
+    drawLine(color, Offset(x, g.barY(strand)), Offset(x, g.threadTop(strand)), g.bead * THREAD_W, cap = StrokeCap.Round)
+    for (i in filled until capacity) {
+        val p = g.bead(strand, i)
+        drawCircle(PerleColors.SandLine, g.bead * SLOT_R, Offset(p.x + dx, p.y))
+    }
 }
 
 /**
- * Un minibus vu de dessus, posé selon [p] : carrosserie de la couleur de sa destination, pare-brise
- * et chevron à l'avant, pastille du pictogramme, puis ses sièges ([boarded] sont occupés).
- * [glow] (0..1) l'entoure d'un halo doré (indice), [flash] (0..1) d'un halo rouge (il barre la route).
+ * Colonne d'un fil mise en valeur : halo doré pour une cible ou un conseil ([color]), rouge pour un
+ * refus. [strength] (0..1) règle l'intensité.
  */
-fun DrawScope.drawBus(
-    bus: Bus,
-    p: Placement,
-    boarded: Int,
-    glow: Float = 0f,
-    flash: Float = 0f,
-) {
-    if (p.alpha <= 0f) return
-    val c = p.cell
-    val w = c * 0.8f
-    val l = bus.len * c - c * 0.12f
-    val colors = bus.dest.colors
-    val corner = CornerRadius(c * 0.22f)
-    translate(p.x, p.y) {
-        rotate(p.angle, Offset.Zero) {
-            val topLeft = Offset(-w / 2, -l / 2)
-            if (glow > 0f) halo(topLeft, w, l, c, PerleColors.Sun, glow)
-            if (flash > 0f) halo(topLeft, w, l, c, PerleColors.Danger, flash)
-            drawRoundRect(
-                PerleColors.Shadow.copy(alpha = PerleColors.Shadow.alpha * p.alpha),
-                topLeft + Offset(0f, c * 0.07f),
-                Size(w, l),
-                corner,
-            )
-            drawRoundRect(colors.dark.copy(alpha = p.alpha), topLeft, Size(w, l), corner)
-            val rim = c * 0.055f
-            drawRoundRect(
-                colors.main.copy(alpha = p.alpha),
-                topLeft + Offset(rim, rim),
-                Size(w - 2 * rim, l - 2 * rim),
-                CornerRadius(c * 0.17f),
-            )
-            // Reflet sur le flanc gauche : donne le volume « bonbon ».
-            drawRoundRect(
-                PerleColors.White.copy(alpha = 0.22f * p.alpha),
-                topLeft + Offset(rim * 1.6f, c * 0.3f),
-                Size(c * 0.07f, l - c * 0.6f),
-                CornerRadius(c * 0.04f),
-            )
-            drawCab(c, w, l, p.alpha)
-            drawSeats(bus, c, boarded, colors, p.alpha)
-        }
-        // Pastille du pictogramme, près du nez, toujours à l'endroit.
-        val nose = bus.len * c / 2 - c * 0.56f
-        val rad = p.angle * PI.toFloat() / HALF_TURN
-        val badge = Offset(sin(rad) * nose, -cos(rad) * nose)
-        drawCircle(PerleColors.White.copy(alpha = p.alpha), c * 0.23f, badge)
-        drawPictogram(bus.dest, badge, c * 0.27f, colors.dark.copy(alpha = p.alpha))
-    }
-}
-
-/** Pare-brise, chevron du sens de marche, lunette arrière et phares, dans le repère du minibus. */
-private fun DrawScope.drawCab(
-    c: Float,
-    w: Float,
-    l: Float,
-    alpha: Float,
-) {
-    // Pare-brise et chevron (sens de marche), lunette arrière.
-    drawRoundRect(
-        PerleColors.Glass.copy(alpha = alpha),
-        Offset(-w / 2 + c * 0.13f, -l / 2 + c * 0.09f),
-        Size(w - c * 0.26f, c * 0.2f),
-        CornerRadius(c * 0.07f),
-    )
-    val chevron =
-        Path().apply {
-            moveTo(-c * 0.13f, -l / 2 + c * 0.24f)
-            lineTo(0f, -l / 2 + c * 0.13f)
-            lineTo(c * 0.13f, -l / 2 + c * 0.24f)
-        }
-    drawPath(
-        chevron,
-        PerleColors.White.copy(alpha = alpha),
-        style = Stroke(c * 0.06f, cap = StrokeCap.Round, join = StrokeJoin.Round),
-    )
-    drawRoundRect(
-        PerleColors.Glass.copy(alpha = 0.8f * alpha),
-        Offset(-w / 2 + c * 0.18f, l / 2 - c * 0.17f),
-        Size(w - c * 0.36f, c * 0.08f),
-        CornerRadius(c * 0.04f),
-    )
-    // Phares.
-    drawCircle(PerleColors.Sun.copy(alpha = alpha), c * 0.055f, Offset(-w / 2 + c * 0.12f, -l / 2 + c * 0.05f))
-    drawCircle(PerleColors.Sun.copy(alpha = alpha), c * 0.055f, Offset(w / 2 - c * 0.12f, -l / 2 + c * 0.05f))
-}
-
-/** Les sièges, de l'arrière vers l'avant : pleins pour les voyageurs montés, creux sinon. */
-private fun DrawScope.drawSeats(
-    bus: Bus,
-    c: Float,
-    boarded: Int,
-    colors: DestColors,
-    alpha: Float,
-) {
-    // Sièges, de l'arrière vers l'avant.
-    for (seat in 0 until bus.seats) {
-        val s = BoardGeometry.seatLocal(bus.len, seat, c)
-        val at = Offset(s.x, s.y)
-        if (seat < boarded) {
-            drawCircle(colors.dark.copy(alpha = alpha), c * 0.17f, at)
-            drawCircle(PerleColors.Paper.copy(alpha = alpha), c * 0.125f, at)
-        } else {
-            drawCircle(colors.dark.copy(alpha = 0.45f * alpha), c * 0.15f, at)
-        }
-    }
-}
-
-private fun DrawScope.halo(
-    topLeft: Offset,
-    w: Float,
-    l: Float,
-    c: Float,
+fun DrawScope.drawColumnGlow(
+    g: BoardGeometry,
+    strand: Int,
     color: Color,
     strength: Float,
 ) {
-    val grow = c * 0.1f
+    if (strength <= 0f) return
+    val w = g.bead * COLUMN_W
+    val top = g.threadTop(strand) - g.bead * COLUMN_OVER
+    val bottom = g.barY(strand)
     drawRoundRect(
-        color.copy(alpha = 0.85f * strength),
-        topLeft - Offset(grow, grow),
-        Size(w + 2 * grow, l + 2 * grow),
-        CornerRadius(c * 0.3f),
+        color.copy(alpha = color.alpha * strength * COLUMN_ALPHA),
+        Offset(g.strandX(strand) - w / 2, top),
+        Size(w, bottom - top),
+        CornerRadius(w / 2),
+    )
+    drawRoundRect(
+        color.copy(alpha = color.alpha * strength),
+        Offset(g.strandX(strand) - w / 2, top),
+        Size(w, bottom - top),
+        CornerRadius(w / 2),
+        style = Stroke(g.bead * COLUMN_STROKE),
     )
 }
 
-/** Un voyageur : un jeton de la couleur de sa destination, marqué de son pictogramme (ou d'un « ? »). */
-fun DrawScope.drawTraveler(
-    dest: Dest?,
+/**
+ * Fermoir doré d'un collier fini, au bout du fil. [progress] (0..1) le fait éclore : il grossit,
+ * dépasse un peu sa taille et se pose.
+ */
+fun DrawScope.drawGoldClasp(
     center: Offset,
-    diameter: Float,
-    alpha: Float = 1f,
+    size: Float,
+    progress: Float,
 ) {
-    val r = diameter * 0.44f
-    drawCircle(PerleColors.Shadow.copy(alpha = PerleColors.Shadow.alpha * alpha), r, center + Offset(0f, diameter * 0.06f))
-    if (dest == null) {
-        drawCircle(PerleColors.InkSoft.copy(alpha = alpha), r, center)
-        drawCircle(PerleColors.Mystery.copy(alpha = alpha), r * 0.86f, center)
-        drawQuestionMark(center, diameter * 0.44f, PerleColors.White.copy(alpha = alpha))
-    } else {
-        val colors = dest.colors
-        drawCircle(colors.dark.copy(alpha = alpha), r, center)
-        drawCircle(colors.main.copy(alpha = alpha), r * 0.86f, center)
-        drawPictogram(dest, center, diameter * 0.46f, dest.glyph.copy(alpha = alpha))
+    if (progress <= 0f) return
+    val pop = if (progress < POP_AT) progress / POP_AT * POP_MAX else POP_MAX - (POP_MAX - 1f) * (progress - POP_AT) / (1f - POP_AT)
+    scale(pop, pop, center) {
+        drawCircle(PerleColors.Shadow, size * CLASP_R, center + Offset(0f, size * CLASP_SHADOW))
+        drawCircle(PerleColors.SunDeep, size * CLASP_R, center)
+        drawCircle(PerleColors.Sun, size * CLASP_R * CLASP_FACE, center)
+        drawCircle(PerleColors.SunLight, size * CLASP_GLINT, center + Offset(-size * CLASP_GLINT_D, -size * CLASP_GLINT_D))
+        // Coche gravée : « fini ».
+        val tick =
+            Path().apply {
+                moveTo(center.x - size * TICK_A, center.y)
+                lineTo(center.x - size * TICK_B, center.y + size * TICK_A)
+                lineTo(center.x + size * TICK_A, center.y - size * TICK_A)
+            }
+        drawPath(tick, PerleColors.Ink, style = Stroke(size * TICK_W, cap = StrokeCap.Round))
     }
 }
 
-private const val STALL_STRIPES = 5
-private const val HALF_TURN = 180f
+/**
+ * Fermoir à symbole qui tient un fil : un anneau de laiton fermé par-dessus le bout du fil, avec la
+ * perle du collier qui l'ouvrira. [opening] (0..1) le fait s'ouvrir, monter et s'effacer ; -1 = fermé.
+ */
+fun DrawScope.drawLockClasp(
+    center: Offset,
+    size: Float,
+    kind: Kind,
+    opening: Float,
+) {
+    if (opening >= 1f) return
+    val t = opening.coerceAtLeast(0f)
+    val alpha = 1f - t
+    val c = Offset(center.x, center.y - size * LOCK_RISE * t)
+    val ring = size * LOCK_RING
+    // Anse : un arc qui se soulève en s'ouvrant.
+    drawArc(
+        PerleColors.WoodDark.copy(alpha = alpha),
+        startAngle = ARC_START - ARC_OPEN * t,
+        sweepAngle = ARC_SWEEP,
+        useCenter = false,
+        topLeft = Offset(c.x - ring * LOCK_SHACKLE, c.y - ring * (1f + LOCK_SHACKLE)),
+        size = Size(ring * 2 * LOCK_SHACKLE, ring * 2 * LOCK_SHACKLE),
+        style = Stroke(size * LOCK_STROKE, cap = StrokeCap.Round),
+    )
+    drawCircle(PerleColors.Shadow.copy(alpha = PerleColors.Shadow.alpha * alpha), ring, c + Offset(0f, size * CLASP_SHADOW))
+    drawCircle(PerleColors.WoodDark.copy(alpha = alpha), ring, c)
+    drawCircle(PerleColors.Paper.copy(alpha = alpha), ring * LOCK_FACE, c)
+    drawBeadMark(
+        kind,
+        c,
+        ring * LOCK_MARK,
+        color = kind.colors.main.copy(alpha = alpha),
+        outline = kind.colors.dark.copy(alpha = alpha),
+    )
+}
+
+private const val CLOTH_PAD = 0.12f
+private const val CLOTH_CORNER = 0.5f
+private const val MOTIF_STEP = 0.9f
+private const val MOTIF_RATIO = 0.8f
+private const val MOTIF_SIZE = 0.1f
+private const val BAR_HEIGHT = 0.42f
+private const val BAR_SHADOW = 0.3f
+private const val BAR_FACE = 0.68f
+private const val BAR_GLINT = 0.22f
+private const val BAR_GLINT_W = 0.1f
+private const val THREAD_W = 0.07f
+private const val SLOT_R = 0.07f
+private const val COLUMN_W = 1.25f
+private const val COLUMN_OVER = 0.45f
+private const val COLUMN_ALPHA = 0.22f
+private const val COLUMN_STROKE = 0.07f
+private const val POP_AT = 0.6f
+private const val POP_MAX = 1.18f
+private const val CLASP_R = 0.36f
+private const val CLASP_FACE = 0.8f
+private const val CLASP_SHADOW = 0.05f
+private const val CLASP_GLINT = 0.07f
+private const val CLASP_GLINT_D = 0.12f
+private const val TICK_A = 0.14f
+private const val TICK_B = 0.04f
+private const val TICK_W = 0.07f
+private const val LOCK_RISE = 0.6f
+private const val LOCK_RING = 0.4f
+private const val LOCK_SHACKLE = 0.62f
+private const val LOCK_STROKE = 0.09f
+private const val LOCK_FACE = 0.8f
+private const val LOCK_MARK = 1.1f
+private const val ARC_START = 180f
+private const val ARC_SWEEP = 180f
+private const val ARC_OPEN = 40f

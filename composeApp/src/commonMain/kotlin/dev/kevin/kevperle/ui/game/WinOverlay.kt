@@ -51,13 +51,13 @@ import dev.kevin.kevperle.resources.win_praise_3
 import dev.kevin.kevperle.resources.win_unlock
 import dev.kevin.kevperle.ui.components.AppButton
 import dev.kevin.kevperle.ui.components.ButtonStyle
-import dev.kevin.kevperle.ui.components.PerleIcons
 import dev.kevin.kevperle.ui.components.LocalAnimated
 import dev.kevin.kevperle.ui.components.MAX_STARS
 import dev.kevin.kevperle.ui.components.Mascot
 import dev.kevin.kevperle.ui.components.Mood
 import dev.kevin.kevperle.ui.components.OutlinedText
 import dev.kevin.kevperle.ui.components.Panel
+import dev.kevin.kevperle.ui.components.PerleIcons
 import dev.kevin.kevperle.ui.components.ProgressPill
 import dev.kevin.kevperle.ui.text.label
 import dev.kevin.kevperle.ui.text.stageName
@@ -71,7 +71,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * Victoire. Le bouton « niveau suivant » est là tout de suite, sous le pouce : la fête (titre, Zémi,
+ * Victoire. Le bouton « niveau suivant » est là tout de suite, sous le pouce : la fête (titre, Awa,
  * étoiles qui tombent une à une, confettis) se joue autour sans jamais faire attendre.
  */
 @Composable
@@ -186,12 +186,14 @@ private fun starSize(index: Int): Dp = if (index == 1) Dimens.starBig else Dimen
 @Composable
 private fun Rewards(overlay: Overlay.Won) {
     Text(
-        stringResource(
+        pluralStringResource(
             when (overlay.stars) {
-                MAX_STARS -> Res.string.win_praise_3
-                2 -> Res.string.win_praise_2
-                else -> Res.string.win_praise_1
+                MAX_STARS -> Res.plurals.win_praise_3
+                2 -> Res.plurals.win_praise_2
+                else -> Res.plurals.win_praise_1
             },
+            overlay.moves,
+            overlay.moves,
         ),
         style = PerleTheme.type.bodyStrong,
         textAlign = TextAlign.Center,

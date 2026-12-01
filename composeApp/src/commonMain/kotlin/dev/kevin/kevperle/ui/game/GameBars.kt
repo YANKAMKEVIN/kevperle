@@ -34,9 +34,9 @@ import dev.kevin.kevperle.resources.game_beyond
 import dev.kevin.kevperle.resources.game_daily
 import dev.kevin.kevperle.resources.game_hard
 import dev.kevin.kevperle.resources.game_level
+import dev.kevin.kevperle.resources.game_necklaces
+import dev.kevin.kevperle.resources.game_necklaces_short
 import dev.kevin.kevperle.resources.game_pause
-import dev.kevin.kevperle.resources.game_remaining
-import dev.kevin.kevperle.resources.game_remaining_short
 import dev.kevin.kevperle.resources.tool_hint
 import dev.kevin.kevperle.resources.tool_restart
 import dev.kevin.kevperle.resources.tool_undo
@@ -48,17 +48,17 @@ import dev.kevin.kevperle.ui.theme.Dimens
 import dev.kevin.kevperle.ui.theme.PerleColors
 import dev.kevin.kevperle.ui.theme.PerleTheme
 import dev.kevin.kevperle.ui.theme.Spacing
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Barre du haut : pause à gauche, niveau au centre, voyageurs restants à droite. */
+/** Barre du haut : pause à gauche, niveau au centre, colliers finis à droite. */
 @Composable
 fun GameTopBar(
     state: GameUiState,
     onEvent: (GameEvent) -> Unit,
 ) {
-    val remaining = state.game.remaining
-    val remainingLabel = pluralStringResource(Res.plurals.game_remaining, remaining, remaining)
+    val done = state.game.necklacesDone
+    val total = state.game.necklaces
+    val necklacesLabel = stringResource(Res.string.game_necklaces, done, total)
     Box(Modifier.fillMaxWidth().height(Dimens.topBar).padding(horizontal = Spacing.m)) {
         RoundIconButton(
             PerleIcons.Pause,
@@ -99,11 +99,11 @@ fun GameTopBar(
                 .clip(CircleShape)
                 .background(PerleColors.Paper)
                 .padding(horizontal = Spacing.m, vertical = Spacing.xxs)
-                .clearAndSetSemantics { contentDescription = remainingLabel },
+                .clearAndSetSemantics { contentDescription = necklacesLabel },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("$remaining", style = PerleTheme.type.number)
-            Text(stringResource(Res.string.game_remaining_short), style = PerleTheme.type.caption)
+            Text("$done/$total", style = PerleTheme.type.number)
+            Text(stringResource(Res.string.game_necklaces_short), style = PerleTheme.type.caption)
         }
     }
 }

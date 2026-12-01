@@ -50,10 +50,10 @@ import dev.kevin.kevperle.resources.stars
 import dev.kevin.kevperle.resources.streak
 import dev.kevin.kevperle.ui.components.AppButton
 import dev.kevin.kevperle.ui.components.ButtonStyle
-import dev.kevin.kevperle.ui.components.PerleIcons
 import dev.kevin.kevperle.ui.components.Mascot
 import dev.kevin.kevperle.ui.components.Mood
 import dev.kevin.kevperle.ui.components.OutlinedText
+import dev.kevin.kevperle.ui.components.PerleIcons
 import dev.kevin.kevperle.ui.components.ProgressPill
 import dev.kevin.kevperle.ui.components.RoundIconButton
 import dev.kevin.kevperle.ui.components.ScreenBackground
@@ -75,7 +75,7 @@ fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
 
 /**
  * L'accueil : un seul gros bouton, sous le pouce, qui lance le prochain niveau. Autour : le titre,
- * Zémi, la gare en cours et le prochain coffre ; le départ du jour vient en second.
+ * Awa, le monde en cours et le prochain coffre ; le collier du jour vient en second.
  */
 @Composable
 fun HomeScreenContent(
@@ -129,7 +129,7 @@ fun HomeScreenContent(
     }
 }
 
-/** Étoiles à gauche ; carnet de route et réglages à droite. */
+/** Étoiles à gauche ; écrin et réglages à droite. */
 @Composable
 private fun TopRow(
     state: HomeUiState,
@@ -158,7 +158,7 @@ private fun TopRow(
                 PerleIcons.Album,
                 stringResource(Res.string.album_title),
                 { onEvent(HomeEvent.AlbumClicked) },
-                Modifier.testTag("carnet"),
+                Modifier.testTag("ecrin"),
             )
             RoundIconButton(
                 PerleIcons.Settings,
@@ -170,7 +170,7 @@ private fun TopRow(
     }
 }
 
-/** Où en est la route : la gare en cours et le chemin jusqu'au prochain coffre. */
+/** Où en est la campagne : le monde en cours et le chemin jusqu'au prochain coffre. */
 @Composable
 private fun Journey(state: HomeUiState) {
     Column(
@@ -191,7 +191,7 @@ private fun Journey(state: HomeUiState) {
     }
 }
 
-/** Le départ du jour : un casse-tête par jour, qui fait grandir une série. Fermé tant que les règles s'apprennent. */
+/** Le collier du jour : un casse-tête par jour, qui fait grandir une série. Fermé tant que les règles s'apprennent. */
 @Composable
 private fun Daily(
     state: HomeUiState,

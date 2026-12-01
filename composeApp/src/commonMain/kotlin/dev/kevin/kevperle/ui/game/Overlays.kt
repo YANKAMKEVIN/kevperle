@@ -24,8 +24,8 @@ import dev.kevin.kevperle.domain.model.LossReason
 import dev.kevin.kevperle.game.GameEvent
 import dev.kevin.kevperle.game.Overlay
 import dev.kevin.kevperle.resources.Res
-import dev.kevin.kevperle.resources.lost_quay_text
-import dev.kevin.kevperle.resources.lost_quay_title
+import dev.kevin.kevperle.resources.lost_dead_text
+import dev.kevin.kevperle.resources.lost_dead_title
 import dev.kevin.kevperle.resources.lost_restart
 import dev.kevin.kevperle.resources.lost_stuck_text
 import dev.kevin.kevperle.resources.lost_stuck_title
@@ -130,13 +130,13 @@ fun LostOverlay(
             Mascot(Mood.SAD, Modifier.size(Dimens.mascotSmall))
             Panel(Modifier.fillMaxWidth()) {
                 Text(
-                    stringResource(if (stuck) Res.string.lost_stuck_title else Res.string.lost_quay_title),
+                    stringResource(if (stuck) Res.string.lost_stuck_title else Res.string.lost_dead_title),
                     style = PerleTheme.type.title,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().semantics { heading() },
                 )
                 Text(
-                    stringResource(if (stuck) Res.string.lost_stuck_text else Res.string.lost_quay_text),
+                    stringResource(if (stuck) Res.string.lost_stuck_text else Res.string.lost_dead_text),
                     style = PerleTheme.type.body,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.s),
