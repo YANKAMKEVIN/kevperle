@@ -1,69 +1,46 @@
 package dev.kevin.kevperle.outils
 
 import dev.kevin.kevperle.domain.campaign.Campaign
-import dev.kevin.kevperle.domain.generator.Difficulty
-import dev.kevin.kevperle.domain.generator.GenParams
 import dev.kevin.kevperle.domain.generator.LevelGenerator
 import dev.kevin.kevperle.domain.rules.Rules
 import dev.kevin.kevperle.domain.solver.Solver
 import dev.kevin.kevperle.domain.solver.Verdict
-import kotlin.test.Test
+import dev.kevin.kit.random.Mulberry32
 
 /**
- * Outil de conception : choisit la graine de chaque niveau généré de la route pour suivre la courbe
- * de difficulté (taux de réussite d'un joueur qui joue au hasard). À lancer avec `KEV_GRAINES=1`,
- * puis recopier la table dans `Campaign.SEEDS`.
+ * Outil (hors tests) : pour chaque niveau généré de la campagne, cherche la première graine dont le
+ * tirage est gagnable et dont la solution tombe dans la fourchette visée ([Campaign.target]).
+ *
+ *     CHOISIR_GRAINES=1 ./gradlew :core:jvmTest --tests '*ChoisirGraines*'
+ *
+ * puis recopier le tableau affiché dans `Campaign.SEEDS`.
  */
 class ChoisirGraines {
-    @Test
-    fun `choisit les graines de la route`() {
-        if (System.getenv("KEV_GRAINES") == null) return
+    @kotlin.test.Test
+    fun choisir() {
+        if (System.getenv("CHOISIR_GRAINES") == null) return
         val seeds = LongArray(Campaign.LEVELS)
-        for (number in FIRST_GENERATED..Campaign.LEVELS) {
-            val target = target(number)
-            val params = Campaign.params(number)
-            val span = number * SEED_SPAN until number * SEED_SPAN + SEED_SPAN
-            val chosen = span.firstOrNull { seed -> rate(params, seed)?.let { it >= target * LOW && it <= target * HIGH } == true } ?: -1L
-            val rate = if (chosen >= 0) rate(params, chosen) ?: 0.0 else 0.0
-            check(chosen >= 0) { "Aucune graine pour le niveau $number (cible $target)" }
-            seeds[number - 1] = chosen
-            println("niveau $number : graine $chosen, réussite au hasard ${"%.3f".format(rate)} (cible ${"%.3f".format(target)})")
+        for (n in FIRST..Campaign.LEVELS) {
+            val params = Campaign.params(n)
+            val target = Campaign.target(n)
+            var seed = n * STRIDE
+            while (true) {
+                val level = LevelGenerator.deal(params, Mulberry32(seed))
+                val solution = level?.let { Solver.solve(Rules.initial(it), BUDGET) }
+                if (solution?.verdict == Verdict.WINNABLE && solution.moves.size in target) {
+                    println("niveau $n : graine $seed, ${params.kinds} sortes, ${solution.moves.size} coups, ${solution.nodes} nœuds")
+                    break
+                }
+                seed++
+            }
+            seeds[n - 1] = seed
         }
-        println(seeds.toList().chunked(PER_LINE).joinToString(",\n") { it.joinToString(", ") })
-    }
-
-    /** Taux de réussite au hasard du niveau de graine [seed], ou `null` s'il ne convient pas (trop peu emmêlé, ingagnable). */
-    private fun rate(
-        params: GenParams,
-        seed: Long,
-    ): Double? {
-        val level = runCatching { LevelGenerator.generate(params, seed) }.getOrNull()
-        val fits = level != null && LevelGenerator.layers(level) >= params.minLayers
-        return level
-            ?.takeIf { fits && Solver.solve(Rules.initial(it)).verdict == Verdict.WINNABLE }
-            ?.let { Difficulty.randomWinRate(it, PLAYOUTS, RATE_SEED) }
+        println(seeds.joinToString(",\n", "longArrayOf(\n", ",\n)"))
     }
 
     private companion object {
-        const val FIRST_GENERATED = 5
-        const val SEED_SPAN = 1000L
-        const val PLAYOUTS = 400
-        const val RATE_SEED = 7L
-        const val LOW = 0.7
-        const val HIGH = 1.3
-        const val PER_LINE = 10
-
-        /** Taux de réussite au hasard visé : il baisse de gare en gare, chute sur les niveaux corsés, remonte juste après. */
-        val STAGE_RATES = listOf(0.95 to 0.6, 0.6 to 0.35, 0.4 to 0.2, 0.25 to 0.1, 0.15 to 0.05, 0.08 to 0.02)
-
-        fun target(number: Int): Double {
-            val (high, low) = STAGE_RATES[Campaign.stage(number)]
-            val step = (number - 1) % Campaign.STAGE
-            return when {
-                Campaign.isHard(number) -> low * 0.6
-                step == Campaign.STAGE / 2 -> high
-                else -> high + (low - high) * step / (Campaign.STAGE - 1)
-            }
-        }
+        const val FIRST = 5
+        const val STRIDE = 1000L
+        const val BUDGET = 40_000
     }
 }

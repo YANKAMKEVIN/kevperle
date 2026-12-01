@@ -1,79 +1,120 @@
 package dev.kevin.kevperle.domain.model
 
-/** Un minibus à quai et le nombre de voyageurs déjà montés. */
-data class Docked(
-    val busId: Int,
-    val boarded: Int,
-)
-
 enum class Status { PLAYING, WON, LOST }
 
 /** Pourquoi la partie est perdue. */
-enum class LossReason { QUAY_FULL, STUCK }
+enum class LossReason {
+    /** Plus aucune perle ne peut bouger. */
+    STUCK,
+
+    /** Les perles bougent encore, mais le solveur a prouvé qu'on ne peut plus finir tous les colliers. */
+    DEAD_END,
+}
 
 /**
- * État d'une partie : les minibus encore dans la cour ([yard], un bit par minibus), le quai
- * (une entrée par place, `null` si libre) et le nombre de voyageurs déjà partis ([served]).
+ * État d'une partie : les perles de chaque fil ([piles], de bas en haut) et, pour chaque fil, le nombre
+ * de perles encore cachées tout en bas ([hidden]). Un fil est « fermé » quand il porte toutes les
+ * perles de sa sorte et rien d'autre : le collier est fini, son fermoir se referme.
  */
 data class GameState(
     val level: Level,
-    val yard: Long,
-    val quay: List<Docked?>,
-    val served: Int,
+    val piles: List<List<Kind>>,
+    val hidden: List<Int>,
     val status: Status,
     val loss: LossReason? = null,
 ) {
-    fun inYard(busId: Int): Boolean = yard and (1L shl busId) != 0L
+    /** Sortes dont le collier est fini. */
+    val closedKinds: Set<Kind> = piles.indices.mapNotNullTo(LinkedHashSet()) { i -> piles[i].firstOrNull()?.takeIf { isClosed(i) } }
 
-    val remaining: Int get() = level.queue.size - served
+    fun top(strand: Int): Kind? = piles[strand].lastOrNull()
 
-    val freeSlots: Int get() = quay.count { it == null }
+    fun isFull(strand: Int): Boolean = piles[strand].size >= level.strands[strand].capacity
+
+    fun isClosed(strand: Int): Boolean {
+        val pile = piles[strand]
+        val kind = pile.firstOrNull() ?: return false
+        return pile.size == level.count(kind) && pile.all { it == kind }
+    }
+
+    /** Le fil est encore tenu par son fermoir. */
+    fun isLocked(strand: Int): Boolean = level.strands[strand].lock?.let { it !in closedKinds } ?: false
+
+    /** La perle [index] du fil [strand] est encore cachée. */
+    fun isHidden(
+        strand: Int,
+        index: Int,
+    ): Boolean = index < hidden[strand]
+
+    /** Colliers finis et à finir. */
+    val necklacesDone: Int get() = closedKinds.size
+
+    val necklaces: Int get() = level.kinds.size
 }
 
-/** Ce qui bloque un minibus. */
-sealed interface Blocker {
-    data class ByBus(
-        val busId: Int,
-    ) : Blocker
+/** Ce qui empêche un coup : l'écran le dit en clair. */
+enum class Refusal {
+    /** Le fil de départ est vide. */
+    EMPTY,
 
-    data class ByStall(
-        val cell: Cell,
-    ) : Blocker
+    /** Le fil est tenu par un fermoir. */
+    LOCKED,
+
+    /** Le collier est fini : on n'y touche plus. */
+    CLOSED,
+
+    /** Le fil d'arrivée est plein. */
+    FULL,
+
+    /** La perle du bout d'arrivée est d'une autre sorte. */
+    MISMATCH,
 }
 
 /** Ce qui s'est passé pendant un coup, dans l'ordre (l'écran l'anime tel quel). */
 sealed interface MoveEvent {
-    data class Exited(
-        val busId: Int,
-        val slot: Int,
+    /** Une perle passe du bout de [from] (rang [fromIndex]) au bout de [to] (rang [toIndex]). */
+    data class Slid(
+        val from: Int,
+        val to: Int,
+        val kind: Kind,
+        val fromIndex: Int,
+        val toIndex: Int,
     ) : MoveEvent
 
-    data class Boarded(
-        val traveler: Int,
-        val busId: Int,
-        val seat: Int,
+    /** La perle [index] du fil [strand] se découvre. */
+    data class Revealed(
+        val strand: Int,
+        val index: Int,
+        val kind: Kind,
     ) : MoveEvent
 
-    data class Departed(
-        val busId: Int,
-        val slot: Int,
+    /** Le collier [kind] est fini sur le fil [strand]. */
+    data class Closed(
+        val strand: Int,
+        val kind: Kind,
+    ) : MoveEvent
+
+    /** Le fermoir du fil [strand] s'ouvre (le collier [kind] est fini). */
+    data class Unlocked(
+        val strand: Int,
+        val kind: Kind,
     ) : MoveEvent
 }
 
-/** Résultat d'un toucher sur un minibus. */
+/** Résultat d'un coup. */
 sealed interface MoveResult {
-    /** Le minibus est sorti : nouvel état et événements. */
     data class Moved(
         val state: GameState,
         val events: List<MoveEvent>,
     ) : MoveResult
 
-    /** Le minibus ne peut pas sortir : on dit pourquoi. */
-    data class Blocked(
-        val busId: Int,
-        val by: Blocker,
+    /** Le coup est interdit : on dit pourquoi, et quel fil en est la cause. */
+    data class Refused(
+        val move: Move,
+        val reason: Refusal,
+        /** Fil en cause : celui de départ (vide, fermé, tenu) ou celui d'arrivée. */
+        val strand: Int,
     ) : MoveResult
 
-    /** Toucher sans objet (partie finie, minibus déjà sorti). */
+    /** Coup sans objet (partie finie, fil inconnu, même fil). */
     data object Ignored : MoveResult
 }

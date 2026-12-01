@@ -75,44 +75,61 @@ def ecrire(name: str, samples: np.ndarray, peak: float = 0.85, rate: int = RATE)
         w.writeframes(data.tobytes())
 
 
-PENTA = [72, 74, 76, 79, 81, 84]  # do ré mi sol la do
+PENTA = [72, 74, 76, 79, 81, 84, 86]  # do ré mi sol la do ré
 
 
-def monte() -> None:
-    """Un voyageur s'assoit : six notes qui montent, une par voyageur du même minibus."""
+def perle(midi: float, seconds: float = 0.3) -> np.ndarray:
+    """Perle de verre qui se pose : un petit choc clair, puis la note de lamelle."""
+    x = t(seconds)
+    tic = 0.5 * np.sin(2 * np.pi * hz(midi + 24) * x) * np.exp(-x * 160)
+    return lamelle(midi, seconds) + tic
+
+
+def pose_() -> None:
+    """Une perle se pose : sept notes qui montent, une par hauteur sur le fil."""
     for i, midi in enumerate(PENTA):
-        ecrire(f"monte_{i}", lamelle(midi, 0.32), 0.7)
+        ecrire(f"pose_{i}", perle(midi, 0.32), 0.7)
 
 
-def sortie() -> None:
-    """Un minibus démarre : petit ronflement de moteur qui monte, et un souffle."""
-    x = t(0.42)
-    f = 70 + 90 * (x / 0.42) ** 0.7
+def leve() -> None:
+    """Une perle se lève du bout de son fil : un frôlement léger qui glisse vers l'aigu."""
+    x = t(0.12)
+    f = hz(84) * (1 + 0.25 * x / 0.12)
     phase = 2 * np.pi * np.cumsum(f) / RATE
-    moteur = (np.sign(np.sin(phase)) * 0.35 + np.sin(phase) * 0.65) * np.exp(-x * 3)
-    souffle = passe_bas(bruit(0.42), 0.12) * np.sin(np.pi * x / 0.42) ** 2
-    ecrire("sortie", passe_bas(moteur, 0.25) + 0.8 * souffle, 0.6)
+    frole = passe_bas(bruit(0.12), 0.35) * np.exp(-x * 30)
+    ecrire("leve", 0.6 * np.sin(phase) * np.exp(-x * 28) + 0.4 * frole, 0.55)
 
 
-def depart() -> None:
-    """Un minibus plein s'en va : deux coups de klaxon joyeux, puis le souffle du départ."""
-    mix = np.zeros(int(0.62 * RATE))
-    for at, midi in ((0.0, 76), (0.13, 79)):
-        x = t(0.11)
-        f = hz(midi)
-        ton = (np.sin(2 * np.pi * f * x) + 0.5 * np.sin(2 * np.pi * f * 2 * x) + 0.25 * np.sin(2 * np.pi * f * 3 * x))
-        pose(mix, ton * np.minimum(1, x * 300) * np.minimum(1, (0.11 - x) * 200), at, 0.6)
-    x = t(0.36)
-    pose(mix, passe_bas(bruit(0.36), 0.2) * np.sin(np.pi * x / 0.36) ** 2 * np.linspace(0.3, 1, len(x)), 0.26, 0.5)
-    ecrire("depart", mix, 0.7)
+def fermoir() -> None:
+    """Un collier est fini : le fermoir claque, puis deux notes de verre qui sonnent ensemble."""
+    mix = np.zeros(int(0.7 * RATE))
+    x = t(0.04)
+    pose(mix, (bruit(0.04) - passe_bas(bruit(0.04), 0.2)) * np.exp(-x * 120), 0.0, 0.6)
+    pose(mix, perle(79, 0.6), 0.03, 0.7)
+    pose(mix, perle(84, 0.6), 0.09, 0.6)
+    pose(mix, perle(88, 0.5), 0.15, 0.35)
+    ecrire("fermoir", mix, 0.75)
 
 
-def bloque() -> None:
-    """Minibus bloqué : un « bong » sourd et court, sans agressivité."""
-    x = t(0.22)
-    f = 150 * np.exp(-x * 9) + 70
+def ouvre() -> None:
+    """Un fermoir s'ouvre : deux déclics de laiton et une petite glissade qui monte."""
+    mix = np.zeros(int(0.45 * RATE))
+    for at in (0.0, 0.07):
+        x = t(0.03)
+        pose(mix, np.sin(2 * np.pi * 2400 * x) * np.exp(-x * 200), at, 0.5)
+    x = t(0.3)
+    f = hz(76) * (1 + 0.5 * x / 0.3)
     phase = 2 * np.pi * np.cumsum(f) / RATE
-    ecrire("bloque", np.sin(phase) * np.exp(-x * 16) + 0.2 * passe_bas(bruit(0.22), 0.3) * np.exp(-x * 60), 0.7)
+    pose(mix, np.sin(phase) * np.exp(-x * 9) * np.minimum(1, x * 300), 0.12, 0.6)
+    ecrire("ouvre", mix, 0.7)
+
+
+def refus() -> None:
+    """Geste refusé : un « tok » de bois sourd et court, sans agressivité."""
+    x = t(0.2)
+    f = 180 * np.exp(-x * 10) + 90
+    phase = 2 * np.pi * np.cumsum(f) / RATE
+    ecrire("refus", np.sin(phase) * np.exp(-x * 18) + 0.2 * passe_bas(bruit(0.2), 0.3) * np.exp(-x * 60), 0.7)
 
 
 def annuler() -> None:
@@ -176,16 +193,16 @@ def etoiles() -> None:
 
 def musique() -> None:
     """Musique d'ambiance : huit mesures qui bouclent sans couture, sanza, basse ronde et shaker léger."""
-    tempo = 100
+    tempo = 92
     beat = 60 / tempo
     bars = 8
     total = bars * 4 * beat
     mix = np.zeros(int(total * MUSIC_RATE))
-    chords = [(48, (60, 64, 67)), (45, (60, 64, 69)), (41, (60, 65, 69)), (43, (62, 67, 71))] * 2
+    chords = [(45, (60, 64, 69)), (41, (60, 65, 69)), (48, (60, 64, 67)), (43, (62, 67, 71))] * 2
     motif = [(0, 2), (0.75, 1), (1.5, 2), (2, 0), (2.75, 1), (3.5, 2)]
     melody = [
-        [(0, 76), (1, 79), (1.5, 81), (3, 79)],
-        [(0, 76), (1.5, 72), (2.5, 74), (3, 76)],
+        [(0, 81), (1, 79), (1.5, 76), (3, 79)],
+        [(0, 77), (1.5, 81), (2.5, 79), (3, 77)],
         [(0, 77), (1, 81), (1.5, 84), (3, 81)],
         [(0, 79), (1.5, 74), (2.5, 79), (3.5, 74)],
         [(0, 84), (0.75, 81), (1.5, 79), (3, 76)],
@@ -212,6 +229,6 @@ def musique() -> None:
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for build in (monte, sortie, depart, bloque, annuler, indice, interface, victoire, echec, coffre, etoiles, musique):
+    for build in (pose_, leve, fermoir, ouvre, refus, annuler, indice, interface, victoire, echec, coffre, etoiles, musique):
         build()
     print(f"{len(list(OUT.glob('*.wav')))} sons écrits dans {OUT}")

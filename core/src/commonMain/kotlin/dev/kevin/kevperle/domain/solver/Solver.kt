@@ -1,25 +1,26 @@
 package dev.kevin.kevperle.domain.solver
 
 import dev.kevin.kevperle.domain.model.GameState
-import dev.kevin.kevperle.domain.model.MoveResult
+import dev.kevin.kevperle.domain.model.Move
 import dev.kevin.kevperle.domain.model.Status
-import dev.kevin.kevperle.domain.rules.Rules
 
 enum class Verdict { WINNABLE, DEAD, UNKNOWN }
 
-/** Résultat d'une recherche : verdict, et la suite de minibus à sortir si la partie est gagnable. */
+/** Résultat d'une recherche : verdict, et la suite de coups gagnante si la partie est gagnable. */
 data class Solution(
     val verdict: Verdict,
-    val moves: List<Int> = emptyList(),
+    val moves: List<Move> = emptyList(),
     val nodes: Int = 0,
 )
 
 /**
- * Solveur : recherche en profondeur avec mémoire des impasses. Sert à vérifier les niveaux,
- * à signaler une impasse au joueur dès qu'elle se crée et à donner un indice qui s'explique.
+ * Solveur : recherche « meilleur d'abord » (A* pondéré) sur une représentation compacte des fils.
+ * Chaque position atteignable n'est visitée qu'une fois : si la file s'épuise sans victoire, la
+ * position est une impasse certaine. Sert à vérifier les niveaux, à signaler une impasse dès qu'elle
+ * se crée et à donner un indice qui s'explique.
  */
 object Solver {
-    const val DEFAULT_BUDGET = 60_000
+    const val DEFAULT_BUDGET = 40_000
 
     fun solve(
         state: GameState,
@@ -27,74 +28,106 @@ object Solver {
     ): Solution {
         if (state.status == Status.WON) return Solution(Verdict.WINNABLE)
         if (state.status == Status.LOST) return Solution(Verdict.DEAD)
-        val search = Search(budget)
-        val path = ArrayList<Int>()
-        val verdict = search.run(state, path)
-        return Solution(verdict, if (verdict == Verdict.WINNABLE) path.reversed() else emptyList(), search.nodes)
-    }
-
-    private class Search(
-        private val budget: Int,
-    ) {
-        private val dead = HashSet<Key>()
+        val board = Board.of(state)
+        val start = Node(board.encode(state), null, null, 0)
+        val seen = HashSet<String>()
+        seen += board.key(start.piles)
+        val open = NodeHeap()
+        open.push(start, board.heuristic(start.piles))
         var nodes = 0
-
-        /** [path] reçoit les coups gagnants, du dernier au premier. */
-        fun run(
-            state: GameState,
-            path: MutableList<Int>,
-        ): Verdict {
-            val key = keyOf(state)
-            if (key in dead) return Verdict.DEAD
-            if (++nodes > budget) return Verdict.UNKNOWN
-            var unknown = false
-            for (busId in ordered(state)) {
-                val next = (Rules.tap(state, busId) as? MoveResult.Moved)?.state ?: continue
-                val verdict =
-                    when (next.status) {
-                        Status.WON -> Verdict.WINNABLE
-                        Status.LOST -> Verdict.DEAD
-                        Status.PLAYING -> run(next, path)
-                    }
-                if (verdict == Verdict.WINNABLE) {
-                    path += busId
-                    return verdict
-                }
-                if (verdict == Verdict.UNKNOWN) unknown = true
+        while (open.isNotEmpty()) {
+            val node = open.pop()
+            if (++nodes > budget) return Solution(Verdict.UNKNOWN, nodes = nodes)
+            for (move in board.moves(node.piles)) {
+                val piles = board.play(node.piles, move)
+                if (!seen.add(board.key(piles))) continue
+                val child = Node(piles, node, move, node.depth + 1)
+                if (board.won(piles)) return Solution(Verdict.WINNABLE, child.path(), nodes)
+                open.push(child, child.depth + WEIGHT * board.heuristic(piles))
             }
-            if (unknown) return Verdict.UNKNOWN
-            dead += key
-            return Verdict.DEAD
         }
+        return Solution(Verdict.DEAD, nodes = nodes)
+    }
 
-        /** Les minibus attendus par les prochains voyageurs d'abord : la recherche trouve vite. */
-        private fun ordered(state: GameState): List<Int> {
-            val level = state.level
-            val soon = level.queue.subList(state.served, minOf(level.queue.size, state.served + LOOKAHEAD))
-            return Rules.exitable(state).sortedBy { id ->
-                val i = soon.indexOf(level.buses[id].dest)
-                if (i < 0) LOOKAHEAD else i
-            }
+    /** Poids de l'estimation : plus il est fort, plus la recherche fonce (solutions un peu plus longues). */
+    private const val WEIGHT = 2
+}
+
+/** Une position explorée, reliée à celle d'où elle vient. */
+internal class Node(
+    val piles: Array<String>,
+    val parent: Node?,
+    val move: Move?,
+    val depth: Int,
+) {
+    fun path(): List<Move> {
+        val list = ArrayList<Move>()
+        var n: Node? = this
+        while (n?.move != null) {
+            list += n.move!!
+            n = n.parent
+        }
+        return list.asReversed()
+    }
+}
+
+/** File de priorité (tas binaire) : la plus petite priorité d'abord, puis la plus ancienne. */
+internal class NodeHeap {
+    private val nodes = ArrayList<Node>()
+    private val keys = ArrayList<Long>()
+    private var order = 0L
+
+    fun isNotEmpty(): Boolean = nodes.isNotEmpty()
+
+    fun push(
+        node: Node,
+        priority: Int,
+    ) {
+        nodes += node
+        keys += (priority.toLong() shl ORDER_BITS) or (order++ and ORDER_MASK)
+        var i = nodes.lastIndex
+        while (i > 0) {
+            val parent = (i - 1) / 2
+            if (keys[parent] <= keys[i]) break
+            swap(i, parent)
+            i = parent
         }
     }
 
-    private data class Key(
-        val yard: Long,
-        val quay: Long,
-    )
-
-    /** La position des minibus à quai ne change rien à l'issue : clé triée. */
-    private fun keyOf(state: GameState): Key {
-        var packed = 0L
-        state.quay
-            .filterNotNull()
-            .map { (it.busId shl BOARD_BITS) or it.boarded }
-            .sorted()
-            .forEach { packed = packed * PACK_BASE + it + 1 }
-        return Key(state.yard, packed)
+    fun pop(): Node {
+        val top = nodes[0]
+        val last = nodes.lastIndex
+        swap(0, last)
+        nodes.removeAt(last)
+        keys.removeAt(last)
+        var i = 0
+        while (true) {
+            val l = 2 * i + 1
+            val r = l + 1
+            var m = i
+            if (l < nodes.size && keys[l] < keys[m]) m = l
+            if (r < nodes.size && keys[r] < keys[m]) m = r
+            if (m == i) break
+            swap(i, m)
+            i = m
+        }
+        return top
     }
 
-    private const val LOOKAHEAD = 8
-    private const val BOARD_BITS = 3
-    private const val PACK_BASE = 513L
+    private fun swap(
+        a: Int,
+        b: Int,
+    ) {
+        val n = nodes[a]
+        nodes[a] = nodes[b]
+        nodes[b] = n
+        val k = keys[a]
+        keys[a] = keys[b]
+        keys[b] = k
+    }
+
+    private companion object {
+        const val ORDER_BITS = 32
+        const val ORDER_MASK = 0xFFFFFFFFL
+    }
 }

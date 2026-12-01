@@ -17,9 +17,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
 data class HomeUiState(
-    /** Prochain niveau de la route. */
+    /** Prochain niveau de la campagne. */
     val level: Int = 1,
-    /** Gare (0..5) de ce niveau. */
+    /** Monde (0..5) de ce niveau. */
     val stage: Int = 0,
     /** Une partie est en cours sur ce niveau. */
     val inProgress: Boolean = false,

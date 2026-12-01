@@ -2,20 +2,27 @@ package dev.kevin.kevperle.ui.text
 
 import androidx.compose.runtime.Composable
 import dev.kevin.kevperle.domain.campaign.Feature
-import dev.kevin.kevperle.domain.model.Bus
-import dev.kevin.kevperle.domain.model.Dest
+import dev.kevin.kevperle.domain.model.Kind
+import dev.kevin.kevperle.domain.model.Shape
 import dev.kevin.kevperle.resources.Res
-import dev.kevin.kevperle.resources.bus_label
-import dev.kevin.kevperle.resources.dest_marche
-import dev.kevin.kevperle.resources.dest_montagne
-import dev.kevin.kevperle.resources.dest_plage
-import dev.kevin.kevperle.resources.dest_port
-import dev.kevin.kevperle.resources.dest_stade
-import dev.kevin.kevperle.resources.dest_village
-import dev.kevin.kevperle.resources.dest_ville
-import dev.kevin.kevperle.resources.feature_long_bus
-import dev.kevin.kevperle.resources.feature_mystery
-import dev.kevin.kevperle.resources.feature_stalls
+import dev.kevin.kevperle.resources.bead_named
+import dev.kevin.kevperle.resources.feature_clasps
+import dev.kevin.kevperle.resources.feature_hidden
+import dev.kevin.kevperle.resources.feature_lengths
+import dev.kevin.kevperle.resources.kind_ciel
+import dev.kevin.kevperle.resources.kind_corail
+import dev.kevin.kevperle.resources.kind_indigo
+import dev.kevin.kevperle.resources.kind_menthe
+import dev.kevin.kevperle.resources.kind_prune
+import dev.kevin.kevperle.resources.kind_safran
+import dev.kevin.kevperle.resources.kind_terre
+import dev.kevin.kevperle.resources.shape_carre
+import dev.kevin.kevperle.resources.shape_fleur
+import dev.kevin.kevperle.resources.shape_goutte
+import dev.kevin.kevperle.resources.shape_hexagone
+import dev.kevin.kevperle.resources.shape_losange
+import dev.kevin.kevperle.resources.shape_rond
+import dev.kevin.kevperle.resources.shape_triangle
 import dev.kevin.kevperle.resources.stage_0
 import dev.kevin.kevperle.resources.stage_1
 import dev.kevin.kevperle.resources.stage_2
@@ -31,27 +38,39 @@ import dev.kevin.kevperle.resources.win_title_5
 import dev.kevin.kevperle.resources.win_title_6
 import dev.kevin.kevperle.resources.win_title_7
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Nom d'une destination (la couleur n'est jamais seule : pictogramme à l'écran, nom à l'oral). */
-val Dest.label: StringResource
+/** Nom d'une sorte de perle (la couleur n'est jamais seule : forme à l'écran, nom à l'oral). */
+val Kind.label: StringResource
     get() =
         when (this) {
-            Dest.PLAGE -> Res.string.dest_plage
-            Dest.MARCHE -> Res.string.dest_marche
-            Dest.MONTAGNE -> Res.string.dest_montagne
-            Dest.VILLAGE -> Res.string.dest_village
-            Dest.PORT -> Res.string.dest_port
-            Dest.VILLE -> Res.string.dest_ville
-            Dest.STADE -> Res.string.dest_stade
+            Kind.CORAIL -> Res.string.kind_corail
+            Kind.INDIGO -> Res.string.kind_indigo
+            Kind.SAFRAN -> Res.string.kind_safran
+            Kind.MENTHE -> Res.string.kind_menthe
+            Kind.PRUNE -> Res.string.kind_prune
+            Kind.CIEL -> Res.string.kind_ciel
+            Kind.TERRE -> Res.string.kind_terre
         }
 
-/** « Minibus Plage, 4 places » pour les lecteurs d'écran. */
-@Composable
-fun busLabel(bus: Bus): String = pluralStringResource(Res.plurals.bus_label, bus.seats, stringResource(bus.dest.label), bus.seats)
+/** Nom d'une forme de perle. */
+val Shape.label: StringResource
+    get() =
+        when (this) {
+            Shape.ROND -> Res.string.shape_rond
+            Shape.LOSANGE -> Res.string.shape_losange
+            Shape.CARRE -> Res.string.shape_carre
+            Shape.TRIANGLE -> Res.string.shape_triangle
+            Shape.GOUTTE -> Res.string.shape_goutte
+            Shape.HEXAGONE -> Res.string.shape_hexagone
+            Shape.FLEUR -> Res.string.shape_fleur
+        }
 
-/** Nom d'une gare de la route. */
+/** « corail ronde », « indigo en losange » : la sorte et sa forme, pour les textes et les lecteurs d'écran. */
+@Composable
+fun beadName(kind: Kind): String = stringResource(Res.string.bead_named, stringResource(kind.label), stringResource(kind.shape.label))
+
+/** Nom d'un monde de la campagne. */
 fun stageName(stage: Int): StringResource =
     when (stage) {
         0 -> Res.string.stage_0
@@ -62,13 +81,13 @@ fun stageName(stage: Int): StringResource =
         else -> Res.string.stage_5
     }
 
-/** Nom d'une nouveauté de la route. */
+/** Nom d'une nouveauté de la campagne. */
 val Feature.label: StringResource
     get() =
         when (this) {
-            Feature.LONG_BUS -> Res.string.feature_long_bus
-            Feature.STALLS -> Res.string.feature_stalls
-            Feature.MYSTERY -> Res.string.feature_mystery
+            Feature.LENGTHS -> Res.string.feature_lengths
+            Feature.HIDDEN -> Res.string.feature_hidden
+            Feature.CLASPS -> Res.string.feature_clasps
         }
 
 /** Titres de victoire : ils tournent d'un niveau à l'autre. */

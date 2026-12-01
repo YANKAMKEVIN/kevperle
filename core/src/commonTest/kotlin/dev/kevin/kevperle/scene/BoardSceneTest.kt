@@ -1,128 +1,145 @@
 package dev.kevin.kevperle.scene
 
-import dev.kevin.kevperle.BLOCKED_PAIR
-import dev.kevin.kevperle.THREE_FREE
+import dev.kevin.kevperle.A
+import dev.kevin.kevperle.B
+import dev.kevin.kevperle.HIDDEN
+import dev.kevin.kevperle.LOCKED
+import dev.kevin.kevperle.MIXED
 import dev.kevin.kevperle.domain.model.Level
+import dev.kevin.kevperle.domain.model.Move
 import dev.kevin.kevperle.domain.model.MoveResult
 import dev.kevin.kevperle.domain.rules.Rules
 import dev.kevin.kevperle.play
+import dev.kevin.kevperle.strand
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class BoardSceneTest {
-    private val timing = Timing(exitMs = 400, hopMs = 200, hopGapMs = 100, leavePauseMs = 100, leaveMs = 300, bumpMs = 300)
+    private val timing = Timing()
 
-    private fun moved(
-        scene: BoardScene,
-        level: Level,
-        now: Long,
-        vararg before: Int,
-        tap: Int,
-    ): List<Cue> {
-        val state = Rules.initial(level).play(*before)
-        return scene.apply((Rules.tap(state, tap) as MoveResult.Moved).events, now)
+    @Test
+    fun `la perle prise se leve puis se repose`() {
+        val scene = BoardScene(MIXED, timing)
+        scene.reset(Rules.initial(MIXED))
+        assertFalse(scene.animating(0))
+        scene.select(0, 1_000)
+        assertEquals(0, scene.selection)
+        assertEquals(0f, scene.lift(0, 1_000))
+        assertEquals(1f, scene.lift(0, 1_000 + timing.liftMs))
+        assertEquals(0f, scene.lift(1, 1_050))
+        assertTrue(scene.animating(1_050))
+        scene.deselect(2_000)
+        assertEquals(-1, scene.selection)
+        assertEquals(1f, scene.lift(0, 2_000))
+        assertEquals(0f, scene.lift(0, 2_000 + timing.liftMs))
+        // Reposer sans rien de levé ne fait rien.
+        scene.deselect(3_000)
+        assertFalse(scene.animating(3_000))
     }
 
     @Test
-    fun `au repos tout le monde est a sa place`() {
-        val scene = BoardScene(BLOCKED_PAIR, timing).also { it.reset(Rules.initial(BLOCKED_PAIR)) }
-        assertEquals(BusPose(BusPhase.YARD, 0f, -1, -1f, 0), scene.busPose(0, 0))
-        assertEquals(0f, scene.queueOffset(0))
-        assertTrue(scene.hops(0).isEmpty())
+    fun `la perle vole d'un fil a l'autre et sonne en se posant`() {
+        val start = Rules.initial(MIXED)
+        val scene = BoardScene(MIXED, timing)
+        scene.reset(start)
+        scene.select(0, 0)
+        val moved = Rules.move(start, Move(0, 2)) as MoveResult.Moved
+        val cues = scene.apply(moved.events, 500)
+        assertEquals(listOf(Cue(500 + timing.flyMs, CueKind.LAND, 0)), cues)
+        val flight = scene.flying(600).single()
+        assertTrue(flight.flight.lifted)
+        assertEquals(Flight(0, 2, true, 2, 0, A, 500), flight.flight)
+        assertTrue(flight.progress > 0f && flight.progress < 1f)
+        assertTrue(scene.landing(2, 0, 600))
+        assertFalse(scene.landing(2, 0, 500 + timing.flyMs))
+        assertTrue(scene.flying(500 + timing.flyMs).isEmpty())
+        assertEquals(-1, scene.selection)
+        assertEquals(500 + timing.flyMs, scene.settleAt)
+    }
+
+    @Test
+    fun `une perle reprise en plein vol repart de sa place d'arrivee`() {
+        val level = Level(listOf(strand(3, A, B, B), strand(3), strand(3)))
+        val start = Rules.initial(level)
+        val scene = BoardScene(level, timing)
+        scene.reset(start)
+        val first = Rules.move(start, Move(0, 1)) as MoveResult.Moved
+        scene.apply(first.events, 0)
+        val second = Rules.move(first.state, Move(1, 2)) as MoveResult.Moved
+        scene.apply(second.events, 50)
+        val flights = scene.flying(60)
+        assertEquals(1, flights.size)
+        assertEquals(1, flights[0].flight.from)
+        assertFalse(flights[0].flight.lifted)
+    }
+
+    @Test
+    fun `le collier fini se ferme et le fermoir qu'il tenait s'ouvre ensuite`() {
+        val parked = Rules.initial(LOCKED).play(1 to 3)
+        val scene = BoardScene(LOCKED, timing)
+        scene.reset(parked)
+        assertEquals(-1f, scene.closing(1, 0))
+        assertEquals(-1f, scene.unlocking(0, 0))
+        val moved = Rules.move(parked, Move(2, 1)) as MoveResult.Moved
+        val cues = scene.apply(moved.events, 1_000)
+        val land = 1_000 + timing.flyMs
+        val open = land + timing.closeMs / 2
+        assertEquals(listOf(Cue(land, CueKind.LAND, 2), Cue(land, CueKind.CLOSE), Cue(open, CueKind.UNLOCK)), cues)
+        assertEquals(-1f, scene.closing(1, land - 1))
+        assertEquals(0f, scene.closing(1, land))
+        assertEquals(1f, scene.closing(1, land + timing.closeMs))
+        assertEquals(1f, scene.unlocking(0, open + timing.unlockMs))
+        assertEquals(open + timing.unlockMs, scene.settleAt)
+    }
+
+    @Test
+    fun `la perle decouverte se retourne`() {
+        val start = Rules.initial(HIDDEN)
+        val scene = BoardScene(HIDDEN, timing)
+        scene.reset(start)
+        val moved = Rules.move(start, Move(0, 2)) as MoveResult.Moved
+        scene.apply(moved.events, 0)
+        assertEquals(0.5f, scene.revealing(0, timing.revealMs / 2), 0.01f)
+        assertEquals(-1f, scene.revealing(0, timing.revealMs))
+        assertEquals(-1f, scene.revealing(1, 10))
+    }
+
+    @Test
+    fun `un fil qui refuse sursaute`() {
+        val scene = BoardScene(MIXED, timing)
+        scene.reset(Rules.initial(MIXED))
+        assertEquals(-1f, scene.bumping(2, 0))
+        scene.bump(2, 100)
+        assertEquals(0.5f, scene.bumping(2, 100 + timing.bumpMs / 2), 0.01f)
+        assertEquals(-1f, scene.bumping(2, 100 + timing.bumpMs))
+        assertTrue(scene.animating(100))
+    }
+
+    @Test
+    fun `reprendre une partie montre les colliers finis et les fermoirs ouverts sans animation`() {
+        val opened = Rules.initial(LOCKED).play(1 to 3, 2 to 1)
+        val scene = BoardScene(LOCKED, timing)
+        scene.select(0, 0)
+        scene.reset(opened)
+        assertEquals(1f, scene.closing(1, 0))
+        assertEquals(1f, scene.unlocking(0, 0))
+        assertEquals(-1f, scene.closing(0, 0))
+        assertEquals(-1, scene.selection)
         assertFalse(scene.animating(0))
     }
 
     @Test
-    fun `le minibus sort puis les voyageurs montent un par un puis il part`() {
-        val scene = BoardScene(BLOCKED_PAIR, timing).also { it.reset(Rules.initial(BLOCKED_PAIR)) }
-        val cues = moved(scene, BLOCKED_PAIR, 1_000, tap = 1)
-        // Sortie à 1000, arrivée à 1400 ; sauts à 1400, 1500, 1600, 1700 ; départ 100 ms après le dernier saut.
-        assertEquals(
-            listOf(
-                Cue(1_000, CueKind.EXIT),
-                Cue(1_600, CueKind.HOP, 0),
-                Cue(1_700, CueKind.HOP, 1),
-                Cue(1_800, CueKind.HOP, 2),
-                Cue(1_900, CueKind.HOP, 3),
-                Cue(2_000, CueKind.DEPART),
-            ),
-            cues,
-        )
-        assertEquals(BusPhase.EXITING, scene.busPose(1, 1_200).phase)
-        assertEquals(0.5f, scene.busPose(1, 1_200).progress)
-        assertEquals(0, scene.busPose(1, 1_200).slot)
-        assertEquals(BusPhase.DOCKED, scene.busPose(1, 1_450).phase)
-        assertEquals(0.25f, scene.queueOffset(1_450))
-        assertEquals(listOf(Hop(0, 1, 0, 0.5f)), scene.hops(1_500).take(1))
-        assertEquals(2, scene.hops(1_550).size)
-        assertEquals(1, scene.boarded(1, 1_650))
-        assertEquals(4, scene.busPose(1, 1_950).boarded)
-        assertEquals(BusPhase.LEAVING, scene.busPose(1, 2_150).phase)
-        assertEquals(0.5f, scene.busPose(1, 2_150).progress)
-        assertEquals(BusPhase.GONE, scene.busPose(1, 2_300).phase)
-        assertEquals(4f, scene.queueOffset(2_300))
-        assertEquals(2_300, scene.settleAt)
-        assertTrue(scene.animating(2_299))
-        assertFalse(scene.animating(2_300))
-        assertEquals(BusPhase.YARD, scene.busPose(0, 2_300).phase)
-    }
-
-    @Test
-    fun `un coup joue pendant une animation attend son tour dans la file`() {
-        val scene = BoardScene(BLOCKED_PAIR, timing).also { it.reset(Rules.initial(BLOCKED_PAIR)) }
-        moved(scene, BLOCKED_PAIR, 0, tap = 1)
-        val cues = moved(scene, BLOCKED_PAIR, 100, 1, tap = 0)
-        // Dernier saut du premier minibus à 700 : le suivant ne saute pas avant 800.
-        assertEquals(Cue(100, CueKind.EXIT), cues.first())
-        assertEquals(1_000L, cues[1].at)
-        assertEquals(BusPhase.DOCKED, scene.busPose(0, 600).phase)
-        assertEquals(0, scene.busPose(0, 600).boarded)
-        assertEquals(8f, scene.queueOffset(5_000))
-    }
-
-    @Test
-    fun `le minibus bloque sursaute sans quitter la cour`() {
-        val scene = BoardScene(BLOCKED_PAIR, timing).also { it.reset(Rules.initial(BLOCKED_PAIR)) }
-        scene.bump(0, 50)
-        assertEquals(BusPose(BusPhase.YARD, 0f, -1, 0.5f, 0), scene.busPose(0, 200))
-        assertEquals(-1f, scene.busPose(0, 400).bump)
-        assertEquals(350, scene.settleAt)
-    }
-
-    @Test
-    fun `la reprise d'une partie place chacun sans animation`() {
-        val state = Rules.initial(THREE_FREE).play(0, 2)
-        val scene = BoardScene(THREE_FREE, timing).also { it.reset(state) }
-        // Plage attend à quai (place 0), Marché est déjà reparti plein, Village est dans la cour.
-        assertEquals(BusPose(BusPhase.DOCKED, 1f, 0, -1f, 0), scene.busPose(0, 0))
-        assertEquals(BusPhase.GONE, scene.busPose(2, 0).phase)
-        assertEquals(BusPhase.YARD, scene.busPose(1, 0).phase)
-        assertEquals(4f, scene.queueOffset(0))
-        assertFalse(scene.animating(0))
-        val cues = scene.apply((Rules.tap(state, 1) as MoveResult.Moved).events, 10)
-        assertEquals(410L + 200, cues[1].at)
-    }
-
-    @Test
-    fun `la reprise retrouve les voyageurs deja assis`() {
-        val level = THREE_FREE.copy(queue = THREE_FREE.queue.take(2) + THREE_FREE.queue.drop(4) + THREE_FREE.queue.subList(2, 4))
-        val state = Rules.initial(level).play(2)
-        val scene = BoardScene(level, timing).also { it.reset(state) }
-        assertEquals(2, scene.busPose(2, 0).boarded)
-        assertEquals(2f, scene.queueOffset(0))
-    }
-
-    @Test
-    fun `en mode rapide tout est instantane`() {
-        val scene = BoardScene(BLOCKED_PAIR, Timing.INSTANT).also { it.reset(Rules.initial(BLOCKED_PAIR)) }
-        val cues = moved(scene, BLOCKED_PAIR, 7, tap = 1)
-        assertTrue(cues.all { it.at == 7L })
-        assertEquals(BusPhase.GONE, scene.busPose(1, 7).phase)
-        assertEquals(4f, scene.queueOffset(7))
-        assertFalse(scene.animating(7))
-        scene.bump(0, 7)
-        assertEquals(-1f, scene.busPose(0, 7).bump)
+    fun `en mode rapide tout est deja fini`() {
+        val start = Rules.initial(MIXED)
+        val scene = BoardScene(MIXED, Timing.INSTANT)
+        scene.reset(start)
+        scene.select(0, 10)
+        assertEquals(1f, scene.lift(0, 10))
+        val moved = Rules.move(start, Move(0, 2)) as MoveResult.Moved
+        scene.apply(moved.events, 10)
+        assertTrue(scene.flying(10).isEmpty())
+        assertFalse(scene.animating(10))
     }
 }

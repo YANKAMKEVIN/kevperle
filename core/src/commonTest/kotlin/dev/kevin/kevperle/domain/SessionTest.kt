@@ -1,19 +1,24 @@
 package dev.kevin.kevperle.domain
 
-import dev.kevin.kevperle.BLOCKED_PAIR
-import dev.kevin.kevperle.THREE_FREE
-import dev.kevin.kevperle.bus
+import dev.kevin.kevperle.A
+import dev.kevin.kevperle.B
+import dev.kevin.kevperle.C
+import dev.kevin.kevperle.DEAD_TRAP
+import dev.kevin.kevperle.HIDDEN
+import dev.kevin.kevperle.LOCKED
+import dev.kevin.kevperle.MIXED
+import dev.kevin.kevperle.TRAP
 import dev.kevin.kevperle.domain.campaign.Campaign
-import dev.kevin.kevperle.domain.model.Dest
-import dev.kevin.kevperle.domain.model.Dir
-import dev.kevin.kevperle.domain.model.Level
+import dev.kevin.kevperle.domain.model.Move
 import dev.kevin.kevperle.domain.model.MoveResult
 import dev.kevin.kevperle.domain.model.Status
+import dev.kevin.kevperle.domain.rules.Rules
 import dev.kevin.kevperle.domain.session.GameSession
 import dev.kevin.kevperle.domain.session.Hint
 import dev.kevin.kevperle.domain.session.HintReason
+import dev.kevin.kevperle.domain.session.Hints
 import dev.kevin.kevperle.domain.session.SavedRun
-import dev.kevin.kevperle.travelers
+import dev.kevin.kevperle.play
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -23,152 +28,91 @@ import kotlin.test.assertTrue
 
 class SessionTest {
     @Test
-    fun `annuler revient au coup precedent et se compte`() {
-        val s = GameSession(THREE_FREE)
+    fun `annuler est gratuit - illimite et possible apres un echec`() {
+        val s = GameSession(TRAP)
         assertFalse(s.canUndo)
         assertFalse(s.undo())
-        assertIs<MoveResult.Moved>(s.tap(0))
-        assertEquals(listOf(0), s.moves)
+        s.play(Move(0, 2))
+        assertEquals(Status.LOST, s.state.status)
+        assertTrue(s.canUndo)
         assertTrue(s.undo())
-        assertEquals(emptyList(), s.moves)
-        assertTrue(s.state.inYard(0))
+        assertEquals(Rules.initial(TRAP), s.state)
         assertEquals(1, s.undos)
+        assertEquals(SavedRun(emptyList(), undos = 1), s.snapshot())
     }
 
     @Test
-    fun `un toucher bloque ne change rien`() {
-        val s = GameSession(BLOCKED_PAIR)
-        assertIs<MoveResult.Blocked>(s.tap(0))
+    fun `un coup refuse ne change rien`() {
+        val s = GameSession(MIXED)
+        assertIs<MoveResult.Refused>(s.play(Move(2, 0)))
         assertEquals(emptyList(), s.moves)
         assertFalse(s.canUndo)
     }
 
     @Test
-    fun `on peut annuler apres un echec mais pas apres une victoire`() {
-        val lost =
-            GameSession(THREE_FREE).apply {
-                tap(0)
-                tap(1)
-            }
-        assertEquals(Status.LOST, lost.state.status)
-        assertTrue(lost.undo())
-        assertEquals(Status.PLAYING, lost.state.status)
-        val won =
-            GameSession(BLOCKED_PAIR).apply {
-                tap(1)
-                tap(0)
-            }
-        assertEquals(Status.WON, won.state.status)
-        assertFalse(won.canUndo)
+    fun `la partie reprend coup par coup et s'arrete au premier coup abime`() {
+        val s = GameSession(MIXED, SavedRun(listOf(Move(0, 2), Move(1, 0), Move(2, 2), Move(1, 2)), undos = 2, hints = 1))
+        assertEquals(listOf(Move(0, 2), Move(1, 0)), s.moves)
+        assertEquals(2, s.undos)
+        assertEquals(1, s.hints)
     }
 
     @Test
-    fun `les etoiles recompensent le jeu sans aide`() {
-        val clean = GameSession(BLOCKED_PAIR)
-        assertEquals(3, clean.stars())
-        val undone =
-            GameSession(BLOCKED_PAIR).apply {
-                tap(1)
-                undo()
-            }
-        assertEquals(2, undone.stars())
-        val hinted = GameSession(BLOCKED_PAIR).apply { hint() }
-        assertEquals(1, hinted.stars())
-    }
-
-    @Test
-    fun `l'indice explique pourquoi`() {
-        val direct = assertIs<Hint.Play>(GameSession(BLOCKED_PAIR).hint())
-        assertEquals(Hint.Play(1, HintReason.BOARD_NOW, Dest.MARCHE), direct)
-
-        // La file attend Plage, barré par le minibus Marché : il faut d'abord le dégager.
-        val frees = GameSession(BLOCKED_PAIR.copy(queue = travelers(Dest.PLAGE to 4, Dest.MARCHE to 4)))
-        assertEquals(Hint.Play(1, HintReason.FREES, Dest.PLAGE), frees.hint())
-
-        // Le minibus Village barre le Marché, qui barre lui-même la Plage attendue : il prépare la suite.
-        val chain =
-            Level(
-                5,
-                3,
-                listOf(bus(0, 0, 1, Dir.E, Dest.PLAGE), bus(1, 2, 0, Dir.S, Dest.MARCHE), bus(2, 1, 2, Dir.W, Dest.VILLAGE)),
-                travelers(Dest.PLAGE to 4, Dest.MARCHE to 4, Dest.VILLAGE to 4),
-                slots = 3,
-            )
-        assertEquals(Hint.Play(2, HintReason.PREPARE, Dest.PLAGE), GameSession(chain).hint())
-    }
-
-    @Test
-    fun `dans une impasse l'indice conseille d'annuler`() {
-        val s = GameSession(THREE_FREE.copy(slots = 1))
-        s.tap(0)
-        // Une place, occupée par un minibus que personne n'attend encore : perdu d'office.
-        assertEquals(Status.LOST, s.state.status)
-        assertEquals(Hint.None, s.hint())
-        val dead = GameSession(DEAD_END).apply { tap(0) }
-        assertEquals(Status.PLAYING, dead.state.status)
-        assertEquals(true, dead.isDeadEnd())
-        assertEquals(Hint.Undo, dead.hint())
-        assertEquals(false, GameSession(DEAD_END).isDeadEnd())
-        assertNull(GameSession(Campaign.level(45)).isDeadEnd(budget = 1))
-        assertEquals(Hint.None, GameSession(Campaign.level(45)).hint(budget = 1))
-    }
-
-    @Test
-    fun `une victoire ne donne plus d'indice`() {
-        val s =
-            GameSession(BLOCKED_PAIR).apply {
-                tap(1)
-                tap(0)
-            }
-        assertEquals(Hint.None, s.hint())
-        assertEquals(0, s.hints)
-    }
-
-    @Test
-    fun `recommencer remet tout a zero`() {
-        val s =
-            GameSession(THREE_FREE).apply {
-                tap(0)
-                undo()
-                hint()
-                tap(2)
-                restart()
-            }
+    fun `recommencer efface tout`() {
+        val s = GameSession(MIXED, SavedRun(listOf(Move(0, 2)), undos = 1, hints = 1))
+        s.restart()
+        assertEquals(Rules.initial(MIXED), s.state)
         assertEquals(SavedRun(), s.snapshot())
-        assertEquals(12, s.state.remaining)
     }
 
     @Test
-    fun `une partie sauvegardee reprend la ou elle en etait`() {
-        val s = GameSession(THREE_FREE, SavedRun(listOf(2, 1), undos = 2, hints = 1))
-        assertEquals(8, s.state.served)
-        assertEquals(SavedRun(listOf(2, 1), 2, 1), s.snapshot())
-        assertTrue(s.canUndo)
-        assertEquals(1, s.stars())
+    fun `les etoiles comptent l'aide`() {
+        val clean = GameSession(TRAP)
+        listOf(Move(1, 2), Move(1, 2), Move(0, 1)).forEach { clean.play(it) }
+        assertEquals(Status.WON, clean.state.status)
+        assertFalse(clean.canUndo)
+        assertEquals(3, clean.stars())
+        assertEquals(2, GameSession(TRAP, SavedRun(undos = 1)).stars())
+        val helped = GameSession(TRAP)
+        assertIs<Hint.Play>(helped.hint())
+        assertEquals(1, helped.stars())
+        assertEquals(Hint.None, clean.hint())
     }
 
     @Test
-    fun `une sauvegarde abimee s'arrete au premier coup impossible`() {
-        val s = GameSession(BLOCKED_PAIR, SavedRun(listOf(1, 1, 0)))
-        assertEquals(listOf(1), s.moves)
-        assertEquals(Status.PLAYING, s.state.status)
+    fun `l'impasse se detecte`() {
+        val s = GameSession(DEAD_TRAP)
+        assertEquals(false, s.isDeadEnd())
+        s.play(Move(0, 2))
+        assertEquals(true, s.isDeadEnd())
+        assertEquals(Hint.Undo, Hints.hintFor(s.state))
+        assertNull(GameSession(Campaign.level(LATE)).isDeadEnd(budget = 1))
+        assertEquals(Hint.None, Hints.hintFor(Rules.initial(Campaign.level(LATE)), budget = 1))
+    }
+
+    @Test
+    fun `l'indice dit pourquoi`() {
+        // Le piège : le bon coup met le safran à l'écart, sur le fil vide.
+        assertEquals(Hint.Play(Move(1, 2), HintReason.PARK, C, C), Hints.hintFor(Rules.initial(TRAP)))
+        val parked = Rules.initial(TRAP).play(1 to 2)
+        assertEquals(Hint.Play(Move(1, 2), HintReason.CLOSE, C, B), Hints.explain(parked, Move(1, 2)))
+        val stack = Rules.initial(MIXED).play(0 to 2)
+        assertEquals(Hint.Play(Move(1, 0), HintReason.STACK, B, A), Hints.explain(stack, Move(1, 0)))
+        val lock = Rules.initial(LOCKED).play(1 to 3)
+        assertEquals(Hint.Play(Move(2, 1), HintReason.UNLOCK, A, null), Hints.explain(lock, Move(2, 1)))
+        assertEquals(Hint.None, Hints.explain(Rules.initial(MIXED), Move(2, 0)))
+    }
+
+    @Test
+    fun `l'indice ne devoile pas une perle cachee`() {
+        val hint = assertIs<Hint.Play>(Hints.explain(Rules.initial(HIDDEN), Move(0, 2)))
+        assertNull(hint.under)
+        assertEquals(A, hint.kind)
+        val shown = assertIs<Hint.Play>(Hints.explain(Rules.initial(MIXED), Move(0, 2)))
+        assertEquals(B, shown.under)
     }
 
     private companion object {
-        /** Deux places : la Ville attendue est barrée par le Stade, il faut les deux places. Sortir la Plage d'abord condamne la partie. */
-        val DEAD_END =
-            Level(
-                5,
-                4,
-                listOf(
-                    bus(0, 0, 0, Dir.W, Dest.PLAGE),
-                    bus(1, 0, 1, Dir.W, Dest.VILLAGE),
-                    bus(2, 0, 2, Dir.W, Dest.MARCHE),
-                    bus(3, 3, 3, Dir.W, Dest.VILLE),
-                    bus(4, 1, 3, Dir.W, Dest.STADE),
-                ),
-                travelers(Dest.VILLE to 4, Dest.STADE to 4, Dest.MARCHE to 4, Dest.VILLAGE to 4, Dest.PLAGE to 4),
-                slots = 2,
-            )
+        const val LATE = 58
     }
 }

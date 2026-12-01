@@ -1,8 +1,10 @@
 # Colliers de perles (kevperle)
 
-Casse-tête de tri par couleurs dans une gare routière à désengorger. Des minibus encombrent la cour ;
-on touche celui qui a la voie libre, il file au quai, les voyageurs de sa destination montent dans
-l'ordre de la file, et il part une fois plein. La gare est dégagée quand toute la file est partie.
+Casse-tête de tri dans l'atelier d'Awa, la pintade perlière. Des perles mêlées sont enfilées sur des
+fils plantés dans une barre de bois. On touche un fil : sa perle du bout se lève ; on touche un autre
+fil : elle s'y pose, sur une perle de sa sorte ou sur un fil vide. Un fil qui porte toutes les perles
+d'une sorte devient un collier fini, et son fermoir doré se referme. Le niveau est gagné quand chaque
+sorte a son collier.
 
 « Colliers de perles » est un nom de travail : le nom public et l'icône restent à choisir.
 
@@ -15,14 +17,21 @@ et plus juste :
 
 - aucune publicité imposée, pas de vies, pas d'attente, pas de compte, pas de connexion ;
 - annuler, l'indice et recommencer sont gratuits et sans limite ;
-- une impasse est signalée dès qu'elle se crée, et l'indice explique pourquoi il conseille ce minibus ;
+- une impasse est signalée dès qu'elle se crée, et l'indice explique pourquoi il conseille cette perle ;
+- un geste refusé dit toujours pourquoi (fil plein, autre sorte, collier fini, fermoir) ;
 - un échec s'annule d'un toucher ;
-- la couleur n'est jamais seule : chaque destination a son pictogramme, et la palette est vérifiée pour
-  les trois daltonismes.
+- la couleur n'est jamais seule : chaque sorte de perle a sa couleur ET sa forme (ronde, losange,
+  carrée, triangle, goutte, six pans, fleur), et la palette est vérifiée pour les trois daltonismes.
 
-Contenu : 60 niveaux en 6 gares (les 4 premiers apprennent les règles par l'action, une à la fois),
-des niveaux sans fin ensuite, un coffre et un tampon toutes les 10 victoires, des nouveautés annoncées
-à l'avance (minibus longs, étals, voyageurs mystère), et un départ du jour qui fait grandir une série.
+Contenu : 60 niveaux en 6 mondes (les 4 premiers, faits main, apprennent les règles par l'action ; le
+premier se gagne en un geste, le quatrième est un piège), des niveaux sans fin ensuite, un coffre et
+un collier dans l'écrin toutes les 10 victoires, des nouveautés annoncées à l'avance (fils de longueurs
+différentes au niveau 11, perles cachées au 21, fils à fermoir au 31), et un collier du jour, le même
+pour tous, qui fait grandir une série.
+
+Les niveaux 5 à 60 sont générés puis figés : `outils/ChoisirGraines` (test JVM à lancer à la main
+avec `CHOISIR_GRAINES=1`) a choisi pour chacun une graine dont la solution du solveur tombe dans la
+courbe de difficulté voulue, et les tests vérifient qu'ils restent tous gagnables.
 
 ## Architecture
 
@@ -37,7 +46,9 @@ Kotlin Multiplatform et Compose Multiplatform : une seule base de code pour Andr
 | `androidApp` | Coquille Android |
 | `iosApp` | Coquille iOS (projet Xcode généré par XcodeGen) |
 
-Les règles ne connaissent ni l'écran ni l'horloge. La scène (`core/scene`) est une frise chronologique
+Les règles ne connaissent ni l'écran ni l'horloge. Le solveur (A* pondéré sur un plateau compact,
+fils vides symétriques regroupés) sert trois fois : vérifier les niveaux, prouver une impasse (la
+recherche épuise toutes les positions), et donner l'indice, qui dit pourquoi le coup est bon. La scène (`core/scene`) est une frise chronologique
 en Kotlin pur que l'écran lit à chaque image : le plateau ne redessine que pendant une animation.
 Tous les niveaux sont vérifiés gagnables par le solveur dans les tests.
 

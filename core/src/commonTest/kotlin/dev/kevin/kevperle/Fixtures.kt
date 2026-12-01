@@ -1,12 +1,12 @@
 package dev.kevin.kevperle
 
-import dev.kevin.kevperle.domain.model.Bus
-import dev.kevin.kevperle.domain.model.Dest
-import dev.kevin.kevperle.domain.model.Dir
 import dev.kevin.kevperle.domain.model.GameState
+import dev.kevin.kevperle.domain.model.Kind
 import dev.kevin.kevperle.domain.model.Level
+import dev.kevin.kevperle.domain.model.Move
 import dev.kevin.kevperle.domain.model.MoveResult
 import dev.kevin.kevperle.domain.model.Progress
+import dev.kevin.kevperle.domain.model.Strand
 import dev.kevin.kevperle.domain.repository.ProgressRepository
 import dev.kevin.kevperle.domain.rules.Rules
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,35 +30,31 @@ class FakeProgressRepository(
     }
 }
 
-fun bus(
-    id: Int,
-    x: Int,
-    y: Int,
-    dir: Dir,
-    dest: Dest,
-    len: Int = 2,
-) = Bus(id, x, y, len, dir, dest)
+val A = Kind.CORAIL
+val B = Kind.INDIGO
+val C = Kind.SAFRAN
 
-fun travelers(vararg groups: Pair<Dest, Int>): List<Dest> = groups.flatMap { (d, n) -> List(n) { d } }
+fun strand(
+    capacity: Int,
+    vararg beads: Kind,
+    lock: Kind? = null,
+) = Strand(capacity, beads.toList(), lock)
 
-/** Deux minibus : le 0 (Plage) est barré par le 1 (Marché). */
-val BLOCKED_PAIR =
-    Level(
-        4,
-        4,
-        listOf(bus(0, 0, 2, Dir.E, Dest.PLAGE), bus(1, 3, 1, Dir.N, Dest.MARCHE)),
-        travelers(Dest.MARCHE to 4, Dest.PLAGE to 4),
-        slots = 2,
-    )
+/** Deux sortes mêlées et un fil vide : il faut creuser. */
+val MIXED = Level(listOf(strand(3, A, B, A), strand(3, B, A, B), strand(3)))
 
-/** Trois minibus libres, deux places à quai : il faut suivre la file. */
-val THREE_FREE =
-    Level(
-        4,
-        4,
-        listOf(bus(0, 0, 0, Dir.W, Dest.PLAGE), bus(1, 1, 2, Dir.E, Dest.VILLAGE), bus(2, 3, 0, Dir.N, Dest.MARCHE)),
-        travelers(Dest.MARCHE to 4, Dest.VILLAGE to 4, Dest.PLAGE to 4),
-        slots = 2,
-    )
+/** Un fil tenu par le fermoir corail : il s'ouvre quand le collier corail est fini. */
+val LOCKED =
+    Level(listOf(strand(3, B, B, lock = A), strand(3, A, A, B), strand(3, A), strand(3)))
 
-fun GameState.play(vararg ids: Int): GameState = ids.fold(this) { s, id -> (Rules.tap(s, id) as MoveResult.Moved).state }
+/** Le piège : 0 → 2 finit le corail trop tôt et bloque tout ; 1 → 2 gagne. */
+val TRAP = Level(listOf(strand(3, A, A, B), strand(3, B, C, C), strand(2)))
+
+/** L'impasse : 0 → 2 laisse des coups possibles, mais plus aucune victoire ; 1 → 2 reste gagnable. */
+val DEAD_TRAP = Level(listOf(strand(4, A, A, B, A), strand(4, B, A, B, B), strand(3)))
+
+/** Perles cachées sous celles du bout. */
+val HIDDEN = Level(listOf(strand(3, A, B, A), strand(3, B, A, B), strand(3)), hidden = true)
+
+fun GameState.play(vararg moves: Pair<Int, Int>): GameState =
+    moves.fold(this) { s, (from, to) -> (Rules.move(s, Move(from, to)) as MoveResult.Moved).state }

@@ -2,27 +2,28 @@ package dev.kevin.kevperle.domain.campaign
 
 import dev.kevin.kevperle.domain.generator.GenParams
 import dev.kevin.kevperle.domain.generator.LevelGenerator
-import dev.kevin.kevperle.domain.model.Bus
-import dev.kevin.kevperle.domain.model.Dest
-import dev.kevin.kevperle.domain.model.Dir
+import dev.kevin.kevperle.domain.model.Kind
 import dev.kevin.kevperle.domain.model.Level
+import dev.kevin.kevperle.domain.model.Strand
+import dev.kevin.kit.random.Mulberry32
 
-/** Une nouveauté de la route, annoncée à l'avance puis débloquée à son niveau. */
+/** Une nouveauté de l'atelier, annoncée à l'avance puis débloquée à son niveau. */
 enum class Feature(
     val level: Int,
 ) {
-    LONG_BUS(11),
-    STALLS(21),
-    MYSTERY(31),
+    LENGTHS(11),
+    HIDDEN(21),
+    CLASPS(31),
 }
 
 /** Ce que le premier passage d'un niveau apprend au joueur (une règle à la fois, par l'action). */
-enum class Lesson { TAP, BLOCKED, QUEUE, UNDO }
+enum class Lesson { TAP, MATCH, EMPTY, UNDO, LENGTHS, HIDDEN, CLASPS }
 
 /**
- * La route : 60 niveaux en 6 gares de 10. Les quatre premiers sont faits main (ils apprennent les
- * règles), les autres sortent du générateur avec une graine choisie pour suivre la courbe de difficulté.
- * Après le niveau 60, la route continue sans fin avec des niveaux générés : pas de mur.
+ * La campagne : 60 niveaux en 6 mondes de 10. Les quatre premiers sont faits main (ils apprennent les
+ * règles), les autres sont générés puis figés : chaque graine a été choisie par `outils/ChoisirGraines`
+ * pour suivre la courbe de difficulté, et les tests vérifient qu'ils restent gagnables. Après le
+ * niveau 60, la campagne continue sans fin avec des niveaux générés : pas de mur.
  */
 object Campaign {
     const val LEVELS = 60
@@ -31,16 +32,30 @@ object Campaign {
 
     fun level(number: Int): Level {
         require(number >= 1) { "Les niveaux commencent à 1" }
-        HANDMADE.getOrNull(number - 1)?.let { return it }
+        Handmade.LEVELS.getOrNull(number - 1)?.let { return it }
+        if (number <= LEVELS) {
+            // Niveau figé : le tirage de sa graine, vérifié gagnable par les tests.
+            return LevelGenerator.deal(params(number), Mulberry32(seed(number))) ?: error("Graine $number invalide")
+        }
         return LevelGenerator.generate(params(number), seed(number))
     }
 
-    fun lesson(number: Int): Lesson? = Lesson.entries.getOrNull(number - 1)
+    fun lesson(number: Int): Lesson? =
+        if (number <= Handmade.LEVELS.size) {
+            Lesson.entries[number - 1]
+        } else {
+            when (unlockedAt(number)) {
+                Feature.LENGTHS -> Lesson.LENGTHS
+                Feature.HIDDEN -> Lesson.HIDDEN
+                Feature.CLASPS -> Lesson.CLASPS
+                null -> null
+            }
+        }
 
-    /** Gare (0..5) du niveau ; au-delà de la route, la dernière. */
+    /** Monde (0..5) du niveau ; au-delà de la campagne, le dernier. */
     fun stage(number: Int): Int = ((number - 1) / STAGE).coerceIn(0, STAGES - 1)
 
-    /** Niveaux corsés : le 5e et le 10e de chaque gare. */
+    /** Niveaux corsés : le 5e et le 10e de chaque monde. */
     fun isHard(number: Int): Boolean = number > STAGE / 2 && number % (STAGE / 2) == 0
 
     /** Nouveauté qui apparaît exactement à ce niveau. */
@@ -54,96 +69,37 @@ object Campaign {
 
     fun seed(number: Int): Long = if (number <= LEVELS) SEEDS[number - 1] else ENDLESS_SEED + number
 
-    /** Paramètres du générateur : la cour grandit de gare en gare, avec un répit après chaque niveau corsé. */
+    /**
+     * Paramètres du générateur : une nouveauté par monde, une sorte de plus à mi-monde et sur les
+     * niveaux corsés, et une solution qui s'allonge d'un coup à chaque niveau.
+     */
     fun params(number: Int): GenParams {
         val stage = stage(number)
         val step = if (number > LEVELS) STAGE - 1 else (number - 1) % STAGE
         val hard = isHard(number) || number > LEVELS
         val base = STAGE_PARAMS[stage]
-        val extra = (step / GROWTH) + if (hard) 1 else 0
-        return base.copy(
-            buses = base.buses + extra,
-            window = if (hard) base.slots else base.window,
-            jam = base.jam + if (hard) 2 else 0,
-            minLayers = base.minLayers + if (hard) 1 else 0,
-        )
+        val kinds = (base.kinds + step / HALF + if (hard) 1 else 0).coerceAtMost(Kind.entries.size)
+        return base.copy(kinds = kinds, minMoves = BASE_MOVES + stage * STAGE_MOVES + step + if (hard) HARD_BONUS else 0)
     }
 
-    private const val GROWTH = 4
+    /** Fourchette de longueur de solution visée pour un niveau figé (sert au choix des graines). */
+    fun target(number: Int): IntRange = params(number).minMoves.let { it..it + TARGET_SPAN }
+
+    private const val HALF = 5
+    private const val BASE_MOVES = 8
+    private const val STAGE_MOVES = 4
+    private const val HARD_BONUS = 3
+    private const val TARGET_SPAN = 8
     private const val ENDLESS_SEED = 7_000L
 
     private val STAGE_PARAMS =
         listOf(
-            GenParams(5, 5, buses = 4, dests = 3, slots = 3, window = 2, jam = 2),
-            GenParams(6, 6, buses = 7, dests = 3, slots = 4, window = 3, longRatio = 0.25, jam = 3, minLayers = 2),
-            GenParams(6, 7, buses = 9, dests = 4, slots = 4, window = 3, longRatio = 0.25, stalls = 2, jam = 3, minLayers = 3),
-            GenParams(7, 7, buses = 11, dests = 5, slots = 5, window = 4, longRatio = 0.25, stalls = 2, mystery = true, minLayers = 3),
-            GenParams(
-                7,
-                7,
-                buses = 13,
-                dests = 5,
-                slots = 5,
-                window = 4,
-                longRatio = 0.3,
-                stalls = 3,
-                mystery = true,
-                jam = 4,
-                minLayers = 4,
-            ),
-            GenParams(
-                7,
-                8,
-                buses = 15,
-                dests = 6,
-                slots = 5,
-                window = 4,
-                longRatio = 0.3,
-                stalls = 3,
-                mystery = true,
-                jam = 4,
-                minLayers = 4,
-            ),
-        )
-
-    private fun bus(
-        id: Int,
-        x: Int,
-        y: Int,
-        dir: Dir,
-        dest: Dest,
-    ) = Bus(id, x, y, 2, dir, dest)
-
-    /** Niveaux faits main : un geste, un blocage, la file, puis le retour en arrière. */
-    private val HANDMADE: List<Level> =
-        listOf(
-            Level(4, 4, listOf(bus(0, 1, 1, Dir.E, Dest.MARCHE)), List(4) { Dest.MARCHE }, slots = 3),
-            Level(
-                4,
-                4,
-                listOf(bus(0, 0, 2, Dir.E, Dest.PLAGE), bus(1, 3, 1, Dir.N, Dest.PLAGE)),
-                List(8) { Dest.PLAGE },
-                slots = 3,
-            ),
-            Level(
-                4,
-                4,
-                listOf(bus(0, 0, 0, Dir.W, Dest.PLAGE), bus(1, 1, 2, Dir.E, Dest.VILLAGE), bus(2, 3, 0, Dir.N, Dest.MARCHE)),
-                List(4) { Dest.MARCHE } + List(4) { Dest.VILLAGE } + List(4) { Dest.PLAGE },
-                slots = 2,
-            ),
-            Level(
-                5,
-                4,
-                listOf(
-                    bus(0, 0, 0, Dir.E, Dest.MARCHE),
-                    bus(1, 3, 0, Dir.S, Dest.PLAGE),
-                    bus(2, 0, 2, Dir.N, Dest.VILLAGE),
-                    bus(3, 1, 3, Dir.E, Dest.PLAGE),
-                ),
-                List(4) { Dest.PLAGE } + List(4) { Dest.MARCHE } + List(4) { Dest.PLAGE } + List(4) { Dest.VILLAGE },
-                slots = 2,
-            ),
+            GenParams(kinds = 3),
+            GenParams(kinds = 3, lengths = true),
+            GenParams(kinds = 4, lengths = true, hidden = true),
+            GenParams(kinds = 5, lengths = true, locks = 1),
+            GenParams(kinds = 5, lengths = true, hidden = true, locks = 1),
+            GenParams(kinds = 6, lengths = true, hidden = true, locks = 2),
         )
 
     /** Graines retenues par `outils/ChoisirGraines` (une par niveau, les quatre premières inutilisées). */
@@ -153,61 +109,77 @@ object Campaign {
             0,
             0,
             0,
-            5000,
+            5025,
             6000,
-            7001,
-            8002,
-            9000,
-            10008,
+            7000,
+            8004,
+            9007,
+            10015,
             11000,
-            12004,
-            13011,
-            14002,
-            15005,
-            16003,
-            17006,
+            12000,
+            13002,
+            14000,
+            15000,
+            16000,
+            17000,
             18000,
-            19001,
-            20004,
+            19000,
+            20000,
             21001,
             22001,
-            23006,
-            24001,
-            25001,
+            23001,
+            24007,
+            25000,
             26000,
-            27004,
+            27001,
             28000,
             29000,
-            30004,
-            31002,
-            32001,
-            33003,
+            30003,
+            31000,
+            32000,
+            33006,
             34000,
-            35000,
-            36002,
-            37004,
-            38004,
-            39001,
-            40000,
-            41000,
-            42001,
-            43002,
-            44006,
-            45001,
+            35002,
+            36019,
+            37011,
+            38001,
+            39039,
+            40022,
+            41005,
+            42004,
+            43004,
+            44000,
+            45004,
             46001,
-            47009,
-            48004,
-            49006,
-            50008,
-            51000,
-            52000,
-            53010,
-            54005,
-            55002,
-            56009,
-            57000,
-            58014,
-            59001,
-            60003,
+            47001,
+            48010,
+            49000,
+            50000,
+            51016,
+            52015,
+            53004,
+            54047,
+            55050,
+            56003,
+            57045,
+            58077,
+            59197,
+            60031,
+        )
+}
+
+/** Les quatre niveaux faits main : un geste, la même sorte, le fil vide, puis le droit à l'erreur (un piège). */
+internal object Handmade {
+    private val A = Kind.CORAIL
+    private val B = Kind.INDIGO
+    private val C = Kind.SAFRAN
+
+    val LEVELS: List<Level> =
+        listOf(
+            Level(listOf(Strand(4, listOf(A, A, A)), Strand(4, listOf(A)))),
+            Level(listOf(Strand(3, listOf(A, A, B)), Strand(3, listOf(B, B)), Strand(3, listOf(A)))),
+            Level(listOf(Strand(3, listOf(A, B, A)), Strand(3, listOf(B, A, B)), Strand(3))),
+            // Le piège : poser l'indigo sur le fil vide finit le collier corail trop tôt, et tout se bloque.
+            Level(listOf(Strand(3, listOf(A, A, B)), Strand(3, listOf(B, C, C)), Strand(2))),
         )
 }

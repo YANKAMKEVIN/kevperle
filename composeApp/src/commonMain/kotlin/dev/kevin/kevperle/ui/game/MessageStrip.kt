@@ -24,29 +24,38 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import dev.kevin.kevperle.domain.campaign.Lesson
-import dev.kevin.kevperle.domain.model.Blocker
+import dev.kevin.kevperle.domain.model.Refusal
 import dev.kevin.kevperle.domain.session.Hint
 import dev.kevin.kevperle.domain.session.HintReason
 import dev.kevin.kevperle.game.GameUiState
+import dev.kevin.kevperle.game.RefusedTap
 import dev.kevin.kevperle.resources.Res
-import dev.kevin.kevperle.resources.blocked_bus
-import dev.kevin.kevperle.resources.blocked_stall
 import dev.kevin.kevperle.resources.dead_end
-import dev.kevin.kevperle.resources.hint_board
-import dev.kevin.kevperle.resources.hint_frees
+import dev.kevin.kevperle.resources.hint_close
 import dev.kevin.kevperle.resources.hint_none
-import dev.kevin.kevperle.resources.hint_prepare
-import dev.kevin.kevperle.resources.lesson_blocked
-import dev.kevin.kevperle.resources.lesson_queue
+import dev.kevin.kevperle.resources.hint_park
+import dev.kevin.kevperle.resources.hint_park_under
+import dev.kevin.kevperle.resources.hint_stack
+import dev.kevin.kevperle.resources.hint_unlock
+import dev.kevin.kevperle.resources.lesson_clasps
+import dev.kevin.kevperle.resources.lesson_empty
+import dev.kevin.kevperle.resources.lesson_hidden
+import dev.kevin.kevperle.resources.lesson_lengths
+import dev.kevin.kevperle.resources.lesson_match
 import dev.kevin.kevperle.resources.lesson_tap
 import dev.kevin.kevperle.resources.lesson_undo
-import dev.kevin.kevperle.resources.quay_last
+import dev.kevin.kevperle.resources.refused_closed
+import dev.kevin.kevperle.resources.refused_empty
+import dev.kevin.kevperle.resources.refused_full
+import dev.kevin.kevperle.resources.refused_locked
+import dev.kevin.kevperle.resources.refused_mismatch
 import dev.kevin.kevperle.resources.upcoming
-import dev.kevin.kevperle.ui.components.GareIcons
+import dev.kevin.kevperle.ui.components.PerleIcons
+import dev.kevin.kevperle.ui.text.beadName
 import dev.kevin.kevperle.ui.text.label
 import dev.kevin.kevperle.ui.theme.Dimens
-import dev.kevin.kevperle.ui.theme.GareColors
-import dev.kevin.kevperle.ui.theme.GareTheme
+import dev.kevin.kevperle.ui.theme.PerleColors
+import dev.kevin.kevperle.ui.theme.PerleTheme
 import dev.kevin.kevperle.ui.theme.Spacing
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -55,9 +64,9 @@ private enum class Tone(
     val background: Color,
     val border: Color,
 ) {
-    INFO(GareColors.Paper, GareColors.SandLine),
-    ADVICE(GareColors.Paper, GareColors.Sun),
-    WARNING(GareColors.Paper, GareColors.Danger),
+    INFO(PerleColors.Paper, PerleColors.SandLine),
+    ADVICE(PerleColors.Paper, PerleColors.Sun),
+    WARNING(PerleColors.Paper, PerleColors.Danger),
 }
 
 private class Message(
@@ -68,7 +77,7 @@ private class Message(
 
 /**
  * Bandeau de conseil, de hauteur fixe : une seule phrase à la fois, la plus utile sur le moment
- * (pourquoi c'est bloqué, l'indice demandé, l'impasse, la leçon du niveau, la nouveauté qui approche).
+ * (pourquoi le geste est refusé, l'indice demandé, l'impasse, la leçon du niveau, la nouveauté qui approche).
  */
 @Composable
 fun MessageStrip(
@@ -93,9 +102,9 @@ fun MessageStrip(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (message.icon != null) {
-                    Icon(message.icon, contentDescription = null, tint = GareColors.Ink, modifier = Modifier.size(Dimens.star))
+                    Icon(message.icon, contentDescription = null, tint = PerleColors.Ink, modifier = Modifier.size(Dimens.star))
                 }
-                Text(message.text, style = GareTheme.type.bodyStrong, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(message.text, style = PerleTheme.type.bodyStrong, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -103,42 +112,67 @@ fun MessageStrip(
 
 @Composable
 private fun messageFor(state: GameUiState): Message? {
-    val blocked = state.blocked
+    val refused = state.refused
     val hint = state.hint
     val lesson = state.lesson
     val upcoming = state.upcoming
     return when {
-        blocked != null ->
-            Message(
-                stringResource(if (blocked.by is Blocker.ByBus) Res.string.blocked_bus else Res.string.blocked_stall),
-                Tone.WARNING,
-                GareIcons.Lock,
-            )
-        hint is Hint.Play -> Message(hintText(hint), Tone.ADVICE, GareIcons.Hint)
-        hint == Hint.Undo || state.deadEnd -> Message(stringResource(Res.string.dead_end), Tone.WARNING, GareIcons.Undo)
-        hint == Hint.None -> Message(stringResource(Res.string.hint_none), Tone.ADVICE, GareIcons.Hint)
+        refused != null -> Message(refusalText(state, refused), Tone.WARNING, PerleIcons.Lock)
+        hint is Hint.Play -> Message(hintText(hint), Tone.ADVICE, PerleIcons.Hint)
+        hint == Hint.Undo || state.deadEnd -> Message(stringResource(Res.string.dead_end), Tone.WARNING, PerleIcons.Undo)
+        hint == Hint.None -> Message(stringResource(Res.string.hint_none), Tone.ADVICE, PerleIcons.Hint)
         lesson != null -> Message(stringResource(lesson.text), Tone.ADVICE, null)
-        state.game.freeSlots == 1 -> Message(stringResource(Res.string.quay_last), Tone.WARNING, null)
         upcoming != null ->
-            Message(stringResource(Res.string.upcoming, upcoming.level, stringResource(upcoming.label)), Tone.INFO, GareIcons.Lock)
+            Message(stringResource(Res.string.upcoming, upcoming.level, stringResource(upcoming.label)), Tone.INFO, PerleIcons.Lock)
         else -> null
     }
 }
 
-/** L'indice dit pourquoi ce minibus : c'est ce qui apprend à jouer. */
+/** Un geste refusé dit toujours pourquoi, et nomme le collier qui tient un fermoir. */
 @Composable
-private fun hintText(hint: Hint.Play): String =
-    when (hint.reason) {
-        HintReason.BOARD_NOW -> stringResource(Res.string.hint_board, stringResource(hint.wanted.label))
-        HintReason.FREES -> stringResource(Res.string.hint_frees, stringResource(hint.wanted.label))
-        HintReason.PREPARE -> stringResource(Res.string.hint_prepare)
+private fun refusalText(
+    state: GameUiState,
+    refused: RefusedTap,
+): String =
+    when (refused.reason) {
+        Refusal.EMPTY -> stringResource(Res.string.refused_empty)
+        Refusal.CLOSED -> stringResource(Res.string.refused_closed)
+        Refusal.FULL -> stringResource(Res.string.refused_full)
+        Refusal.MISMATCH -> stringResource(Res.string.refused_mismatch)
+        Refusal.LOCKED -> {
+            val lock =
+                state.game.level.strands[refused.strand]
+                    .lock
+            stringResource(Res.string.refused_locked, if (lock != null) beadName(lock) else "")
+        }
     }
+
+/** L'indice dit pourquoi cette perle : c'est ce qui apprend à jouer. */
+@Composable
+private fun hintText(hint: Hint.Play): String {
+    val bead = beadName(hint.kind)
+    val under = hint.under
+    return when (hint.reason) {
+        HintReason.CLOSE -> stringResource(Res.string.hint_close, bead)
+        HintReason.UNLOCK -> stringResource(Res.string.hint_unlock, bead)
+        HintReason.STACK -> stringResource(Res.string.hint_stack, bead)
+        HintReason.PARK ->
+            if (under != null && under != hint.kind) {
+                stringResource(Res.string.hint_park_under, bead, beadName(under))
+            } else {
+                stringResource(Res.string.hint_park, bead)
+            }
+    }
+}
 
 private val Lesson.text: StringResource
     get() =
         when (this) {
             Lesson.TAP -> Res.string.lesson_tap
-            Lesson.BLOCKED -> Res.string.lesson_blocked
-            Lesson.QUEUE -> Res.string.lesson_queue
+            Lesson.MATCH -> Res.string.lesson_match
+            Lesson.EMPTY -> Res.string.lesson_empty
             Lesson.UNDO -> Res.string.lesson_undo
+            Lesson.LENGTHS -> Res.string.lesson_lengths
+            Lesson.HIDDEN -> Res.string.lesson_hidden
+            Lesson.CLASPS -> Res.string.lesson_clasps
         }

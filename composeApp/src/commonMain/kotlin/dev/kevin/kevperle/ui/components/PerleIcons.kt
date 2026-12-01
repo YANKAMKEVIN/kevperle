@@ -6,10 +6,10 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
-import dev.kevin.kevperle.ui.theme.GareColors
+import dev.kevin.kevperle.ui.theme.PerleColors
 
 /** Icônes du jeu, en traits arrondis (dessinées en code : aucune dépendance d'icônes). */
-object GareIcons {
+object PerleIcons {
     val Back: ImageVector by lazy { stroke("retour", "M15 18l-6-6 6-6") }
     val Pause: ImageVector by lazy { stroke("pause", "M9 6v12", "M15 6v12") }
     val Undo: ImageVector by lazy { stroke("annuler", "M9 14L4 9l5-5", "M4 9h10a6 6 0 010 12h-3") }
@@ -28,7 +28,7 @@ object GareIcons {
                 "l2.400 1 2-3.500z",
         )
     }
-    val Album: ImageVector by lazy { stroke("carnet", "M6 3h11a2 2 0 012 2v16H8a2 2 0 01-2-2z", "M6 17h13", "M10 7h5", "M10 11h5") }
+    val Album: ImageVector by lazy { stroke("ecrin", "M4 10h16v9a1 1 0 01-1 1H5a1 1 0 01-1-1z", "M4 10l2-5h12l2 5", "M12 13v3") }
     val Lock: ImageVector by lazy {
         stroke("cadenas", "M7 11h10a2 2 0 012 2v6a2 2 0 01-2 2H7a2 2 0 01-2-2v-6a2 2 0 012-2z", "M8 11V7a4 4 0 018 0v4")
     }
@@ -58,7 +58,7 @@ object GareIcons {
         paths.forEach {
             b.addPath(
                 pathData = addPathNodes(it),
-                stroke = SolidColor(GareColors.Ink),
+                stroke = SolidColor(PerleColors.Ink),
                 strokeLineWidth = 2.4f,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
@@ -73,6 +73,6 @@ object GareIcons {
     ): ImageVector =
         ImageVector
             .Builder(name, 24.dp, 24.dp, 24f, 24f)
-            .addPath(pathData = addPathNodes(path), fill = SolidColor(GareColors.White))
+            .addPath(pathData = addPathNodes(path), fill = SolidColor(PerleColors.White))
             .build()
 }

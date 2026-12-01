@@ -1,16 +1,17 @@
 package dev.kevin.kevperle.scene
 
 import dev.kevin.kevperle.domain.model.GameState
+import dev.kevin.kevperle.domain.model.Kind
 import dev.kevin.kevperle.domain.model.Level
 import dev.kevin.kevperle.domain.model.MoveEvent
 
 /** Durées des animations, en millisecondes. Tout à zéro en mode rapide (parcours automatisés). */
 data class Timing(
-    val exitMs: Long = 420,
-    val hopMs: Long = 230,
-    val hopGapMs: Long = 75,
-    val leavePauseMs: Long = 110,
-    val leaveMs: Long = 380,
+    val liftMs: Long = 110,
+    val flyMs: Long = 300,
+    val closeMs: Long = 380,
+    val unlockMs: Long = 360,
+    val revealMs: Long = 260,
     val bumpMs: Long = 320,
 ) {
     companion object {
@@ -18,53 +19,52 @@ data class Timing(
     }
 }
 
-enum class BusPhase { YARD, EXITING, DOCKED, LEAVING, GONE }
+enum class CueKind { LAND, CLOSE, UNLOCK }
 
-/** Où en est un minibus à un instant donné. */
-data class BusPose(
-    val phase: BusPhase,
-    /** Avancement de la phase (0..1) pour EXITING et LEAVING. */
-    val progress: Float,
-    val slot: Int,
-    /** Avancement du sursaut « bloqué » (0..1), ou -1. */
-    val bump: Float,
-    val boarded: Int,
-)
-
-enum class CueKind { EXIT, HOP, DEPART }
-
-/** Un son à jouer à l'instant [at] ; [step] monte d'un cran à chaque voyageur du même minibus. */
+/** Un son à jouer à l'instant [at] ; [step] monte d'un cran avec la hauteur de la perle posée. */
 data class Cue(
     val at: Long,
     val kind: CueKind,
     val step: Int = 0,
 )
 
-/** Un voyageur en train de sauter de la file vers son minibus. */
-data class Hop(
-    val traveler: Int,
-    val busId: Int,
-    val seat: Int,
+/** Une perle en vol d'un fil à l'autre. */
+data class Flight(
+    val from: Int,
+    val fromIndex: Int,
+    /** Elle part de sa position levée (au-dessus du fil) plutôt que de sa place. */
+    val lifted: Boolean,
+    val to: Int,
+    val toIndex: Int,
+    val kind: Kind,
+    val start: Long,
+)
+
+/** Une perle en vol à un instant donné. */
+data class FlightPose(
+    val flight: Flight,
     val progress: Float,
 )
 
 /**
- * La scène animée du plateau, en Kotlin pur : elle transforme les événements des règles en une
- * chronologie (sortie du minibus, montée des voyageurs un par un, départ) que l'écran lit à chaque image.
- * Le joueur peut rejouer pendant une animation : les chronologies se chevauchent sans se gêner.
+ * La scène animée du présentoir, en Kotlin pur : elle transforme les événements des règles en une
+ * chronologie (la perle se lève, vole d'un fil à l'autre, se pose ; le fermoir du collier fini se
+ * referme, celui qu'il tenait s'ouvre ; la perle découverte se retourne) que l'écran lit à chaque image.
+ * On peut rejouer pendant une animation : les vols se chevauchent sans se gêner.
  */
 class BoardScene(
     private val level: Level,
     private val timing: Timing = Timing(),
 ) {
-    private val exitAt = LongArray(level.buses.size) { NEVER }
-    private val leaveAt = LongArray(level.buses.size) { NEVER }
-    private val bumpAt = LongArray(level.buses.size) { NEVER }
-    private val slotOf = IntArray(level.buses.size) { -1 }
-    private val hopAt = LongArray(level.queue.size) { NEVER }
-    private val hopBus = IntArray(level.queue.size) { -1 }
-    private val hopSeat = IntArray(level.queue.size) { -1 }
-    private var lastHopAt = PAST
+    private val flights = ArrayList<Flight>()
+    private val closeAt = LongArray(level.size) { NEVER }
+    private val unlockAt = LongArray(level.size) { NEVER }
+    private val revealAt = LongArray(level.size) { NEVER }
+    private val bumpAt = LongArray(level.size) { NEVER }
+    private var selected = -1
+    private var selectAt = PAST
+    private var dropped = -1
+    private var dropAt = PAST
 
     /** Instant où toutes les animations lancées seront finies. */
     var settleAt: Long = PAST
@@ -72,41 +72,37 @@ class BoardScene(
 
     /** Remet la scène dans l'état [state], sans animation (reprise, annulation, nouveau niveau). */
     fun reset(state: GameState) {
-        exitAt.fill(NEVER)
-        leaveAt.fill(NEVER)
+        flights.clear()
+        closeAt.fill(NEVER)
+        unlockAt.fill(NEVER)
+        revealAt.fill(NEVER)
         bumpAt.fill(NEVER)
-        slotOf.fill(-1)
-        hopAt.fill(NEVER)
-        hopBus.fill(-1)
-        lastHopAt = PAST
+        selected = -1
+        dropped = -1
         settleAt = PAST
-        val boarded = IntArray(level.buses.size)
-        state.quay.forEachIndexed { slot, docked ->
-            if (docked != null) {
-                exitAt[docked.busId] = PAST
-                slotOf[docked.busId] = slot
-                boarded[docked.busId] = docked.boarded
-            }
+        for (i in 0 until level.size) {
+            if (state.isClosed(i)) closeAt[i] = PAST
+            if (level.strands[i].lock != null && !state.isLocked(i)) unlockAt[i] = PAST
         }
-        level.buses.forEach { bus ->
-            if (!state.inYard(bus.id) && exitAt[bus.id] == NEVER) {
-                exitAt[bus.id] = PAST
-                leaveAt[bus.id] = PAST
-            }
-        }
-        // Les voyageurs déjà partis : on ne retient que ceux assis dans un minibus encore à quai.
-        var next = 0
-        state.quay.filterNotNull().forEach { docked ->
-            repeat(docked.boarded) { seat ->
-                if (next < state.served) {
-                    hopAt[next] = PAST
-                    hopBus[next] = docked.busId
-                    hopSeat[next] = seat
-                    next++
-                }
-            }
-        }
-        for (i in next until state.served) hopAt[i] = PAST
+    }
+
+    /** La perle du bout du fil [strand] se lève : le joueur l'a prise. */
+    fun select(
+        strand: Int,
+        now: Long,
+    ) {
+        selected = strand
+        selectAt = now
+        settle(now + timing.liftMs)
+    }
+
+    /** La perle levée se repose sur son fil. */
+    fun deselect(now: Long) {
+        if (selected < 0) return
+        dropped = selected
+        dropAt = now
+        selected = -1
+        settle(now + timing.liftMs)
     }
 
     /** Programme les animations d'un coup joué à l'instant [now] ; renvoie les sons à jouer, dans l'ordre. */
@@ -115,41 +111,45 @@ class BoardScene(
         now: Long,
     ): List<Cue> {
         val cues = ArrayList<Cue>()
+        val land = now + timing.flyMs
+        flights.removeAll { now >= it.start + timing.flyMs }
         for (event in events) {
             when (event) {
-                is MoveEvent.Exited -> {
-                    exitAt[event.busId] = now
-                    slotOf[event.busId] = event.slot
-                    settle(now + timing.exitMs)
-                    cues += Cue(now, CueKind.EXIT)
+                is MoveEvent.Slid -> {
+                    // Une perle reprise avant d'avoir atterri repart de sa place d'arrivée.
+                    flights.removeAll { it.to == event.from && it.toIndex == event.fromIndex }
+                    flights += Flight(event.from, event.fromIndex, selected == event.from, event.to, event.toIndex, event.kind, now)
+                    selected = -1
+                    dropped = -1
+                    settle(land)
+                    cues += Cue(land, CueKind.LAND, event.toIndex)
                 }
-                is MoveEvent.Boarded -> {
-                    val arrival = exitAt[event.busId] + timing.exitMs
-                    val start = maxOf(now, arrival, if (lastHopAt == PAST) now else lastHopAt + timing.hopGapMs)
-                    hopAt[event.traveler] = start
-                    hopBus[event.traveler] = event.busId
-                    hopSeat[event.traveler] = event.seat
-                    lastHopAt = start
-                    settle(start + timing.hopMs)
-                    cues += Cue(start + timing.hopMs, CueKind.HOP, event.seat)
+                is MoveEvent.Revealed -> {
+                    revealAt[event.strand] = now
+                    settle(now + timing.revealMs)
                 }
-                is MoveEvent.Departed -> {
-                    val start = maxOf(now, lastHopAt + timing.hopMs + timing.leavePauseMs)
-                    leaveAt[event.busId] = start
-                    settle(start + timing.leaveMs)
-                    cues += Cue(start, CueKind.DEPART)
+                is MoveEvent.Closed -> {
+                    closeAt[event.strand] = land
+                    settle(land + timing.closeMs)
+                    cues += Cue(land, CueKind.CLOSE)
+                }
+                is MoveEvent.Unlocked -> {
+                    val at = land + timing.closeMs / 2
+                    unlockAt[event.strand] = at
+                    settle(at + timing.unlockMs)
+                    cues += Cue(at, CueKind.UNLOCK)
                 }
             }
         }
         return cues
     }
 
-    /** Le minibus [busId], bloqué, sursaute à l'instant [now]. */
+    /** Le fil [strand] refuse le geste et sursaute à l'instant [now]. */
     fun bump(
-        busId: Int,
+        strand: Int,
         now: Long,
     ) {
-        bumpAt[busId] = now
+        bumpAt[strand] = now
         settle(now + timing.bumpMs)
     }
 
@@ -159,56 +159,60 @@ class BoardScene(
 
     fun animating(now: Long): Boolean = now < settleAt
 
-    fun busPose(
-        busId: Int,
+    /** Hauteur de levée (0..1) de la perle du bout du fil [strand]. */
+    fun lift(
+        strand: Int,
         now: Long,
-    ): BusPose {
-        val bump = if (bumpAt[busId] != NEVER && now < bumpAt[busId] + timing.bumpMs) ratio(now, bumpAt[busId], timing.bumpMs) else -1f
-        val slot = slotOf[busId]
-        val boarded = boarded(busId, now)
-        return when {
-            exitAt[busId] == NEVER || now < exitAt[busId] -> BusPose(BusPhase.YARD, 0f, -1, bump, 0)
-            leaveAt[busId] != NEVER && now >= leaveAt[busId] + timing.leaveMs -> BusPose(BusPhase.GONE, 1f, slot, -1f, boarded)
-            leaveAt[busId] != NEVER && now >= leaveAt[busId] ->
-                BusPose(BusPhase.LEAVING, ratio(now, leaveAt[busId], timing.leaveMs), slot, -1f, boarded)
-            now < exitAt[busId] + timing.exitMs -> BusPose(BusPhase.EXITING, ratio(now, exitAt[busId], timing.exitMs), slot, -1f, boarded)
-            else -> BusPose(BusPhase.DOCKED, 1f, slot, -1f, boarded)
+    ): Float =
+        when (strand) {
+            selected -> BoardGeometry.easeOut(ratio(now, selectAt, timing.liftMs))
+            dropped -> 1f - BoardGeometry.easeOut(ratio(now, dropAt, timing.liftMs))
+            else -> 0f
         }
-    }
 
-    /** Voyageurs assis dans le minibus [busId] à l'instant [now]. */
-    fun boarded(
-        busId: Int,
+    /** Fil dont la perle est levée, ou -1. */
+    val selection: Int get() = selected
+
+    /** Perles en vol à l'instant [now]. */
+    fun flying(now: Long): List<FlightPose> =
+        flights.filter { now < it.start + timing.flyMs }.map { FlightPose(it, ratio(now, it.start, timing.flyMs)) }
+
+    /** Vrai si la perle de la place ([strand], [index]) est encore en vol vers elle : on ne la dessine pas en place. */
+    fun landing(
+        strand: Int,
+        index: Int,
         now: Long,
-    ): Int {
-        var count = 0
-        for (i in hopAt.indices) {
-            if (hopBus[i] == busId && hopAt[i] != NEVER && now >= hopAt[i] + timing.hopMs) count++
-        }
-        return count
-    }
+    ): Boolean = flights.any { it.to == strand && it.toIndex == index && now < it.start + timing.flyMs }
 
-    /** Nombre de voyageurs partis de la file à l'instant [now], fractionnaire pendant un saut : la file avance en douceur. */
-    fun queueOffset(now: Long): Float {
-        var offset = 0f
-        for (i in hopAt.indices) {
-            val at = hopAt[i]
-            if (at == NEVER || now < at) break
-            offset += if (now >= at + timing.hopMs) 1f else ratio(now, at, timing.hopMs)
-        }
-        return offset
-    }
+    /** Avancement de la fermeture du collier du fil [strand] : -1 s'il n'est pas fini. */
+    fun closing(
+        strand: Int,
+        now: Long,
+    ): Float = progress(closeAt[strand], now, timing.closeMs)
 
-    /** Voyageurs en plein saut à l'instant [now]. */
-    fun hops(now: Long): List<Hop> {
-        val list = ArrayList<Hop>()
-        for (i in hopAt.indices) {
-            val at = hopAt[i]
-            if (at == NEVER || now < at) break
-            if (now < at + timing.hopMs) list += Hop(i, hopBus[i], hopSeat[i], ratio(now, at, timing.hopMs))
-        }
-        return list
-    }
+    /** Avancement de l'ouverture du fermoir du fil [strand] : -1 s'il tient encore. */
+    fun unlocking(
+        strand: Int,
+        now: Long,
+    ): Float = progress(unlockAt[strand], now, timing.unlockMs)
+
+    /** Avancement du retournement de la perle découverte au bout du fil [strand] : -1 si aucune. */
+    fun revealing(
+        strand: Int,
+        now: Long,
+    ): Float = progress(revealAt[strand], now, timing.revealMs).takeIf { it < 1f } ?: -1f
+
+    /** Avancement du sursaut du fil [strand] : -1 s'il ne sursaute pas. */
+    fun bumping(
+        strand: Int,
+        now: Long,
+    ): Float = progress(bumpAt[strand], now, timing.bumpMs).takeIf { it < 1f } ?: -1f
+
+    private fun progress(
+        at: Long,
+        now: Long,
+        duration: Long,
+    ): Float = if (at == NEVER || now < at) -1f else ratio(now, at, duration)
 
     private fun ratio(
         now: Long,

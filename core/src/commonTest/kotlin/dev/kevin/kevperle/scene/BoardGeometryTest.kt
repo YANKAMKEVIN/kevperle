@@ -1,133 +1,102 @@
 package dev.kevin.kevperle.scene
 
-import dev.kevin.kevperle.BLOCKED_PAIR
+import dev.kevin.kevperle.LOCKED
+import dev.kevin.kevperle.TRAP
 import dev.kevin.kevperle.domain.campaign.Campaign
-import dev.kevin.kevperle.domain.model.Dir
-import kotlin.math.abs
+import dev.kevin.kevperle.domain.model.Level
+import dev.kevin.kevperle.strand
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class BoardGeometryTest {
-    /** Surface de jeu d'un téléphone de 360 x 780 dp une fois retirés la barre du haut et les outils. */
-    private val w = 360f
-    private val h = 600f
-
-    private fun near(
-        expected: Float,
-        actual: Float,
-    ) = assertTrue(abs(expected - actual) < 0.01f, "attendu $expected, obtenu $actual")
+    /** Un téléphone de 360 x 560 dp de plateau, à 3 pixels par dp. */
+    private val w = 1080f
+    private val h = 1680f
+    private val density = 3f
 
     @Test
-    fun `les cases de tous les niveaux font au moins 44 dp sur un petit telephone`() {
-        for (number in 1..Campaign.LEVELS) {
-            val g = BoardGeometry(w, h, Campaign.level(number))
-            assertTrue(g.cell >= 44f, "niveau $number : ${g.cell}")
-            assertTrue(g.yardLeft >= 0f && g.yardLeft + g.yardWidth <= w)
-            assertTrue(g.yardTop >= g.yardTopLimit && g.yardTop + g.yardHeight <= h, "niveau $number")
-            // Le quai tient dans la largeur, et un car de trois cases dans sa hauteur.
-            assertTrue(g.slotX(0) - g.quayCell / 2 >= 0f)
-            assertTrue(3 * g.quayCell <= g.quayHeight)
-            assertTrue(g.token >= 30f)
+    fun `cinq fils tiennent sur une rangee - au-dela deux`() {
+        assertEquals(1, BoardGeometry(w, h, LOCKED).rows)
+        assertEquals(4, BoardGeometry(w, h, LOCKED).perRow)
+        val big = Campaign.level(60)
+        val g = BoardGeometry(w, h, big)
+        assertEquals(2, g.rows)
+        assertEquals((big.size + 1) / 2, g.perRow)
+        // La seconde rangée est sous la première.
+        assertTrue(g.rowTop(big.size - 1) > g.rowTop(0))
+    }
+
+    @Test
+    fun `chaque fil a une cible d'au moins 44 dp et les cibles ne se chevauchent pas`() {
+        for (n in listOf(1, 4, 20, 40, 60)) {
+            val level = Campaign.level(n)
+            val g = BoardGeometry(w, h, level)
+            for (i in level.strands.indices) {
+                val box = g.hit(i)
+                assertTrue(box.width / density >= MIN_TARGET_DP && box.height / density >= MIN_TARGET_DP, "niveau $n fil $i")
+                assertEquals(i, g.strandAt(Pt(box.left + box.width / 2, box.top + box.height / 2)))
+                for (j in level.strands.indices) {
+                    val other = g.hit(j)
+                    val overlapX = minOf(box.left + box.width, other.left + other.width) - maxOf(box.left, other.left)
+                    val overlapY = minOf(box.top + box.height, other.top + other.height) - maxOf(box.top, other.top)
+                    if (j != i) assertTrue(overlapX <= 0.5f || overlapY <= 0.5f, "niveau $n fils $i et $j")
+                }
+                // Toute la colonne du fil répond, de la barre à la perle levée.
+                assertEquals(i, g.strandAt(g.bead(i, 0)))
+                assertEquals(i, g.strandAt(g.hover(i)))
+            }
         }
+        assertEquals(-1, BoardGeometry(w, h, TRAP).strandAt(Pt(-5f, -5f)))
     }
 
     @Test
-    fun `un minibus gare est centre sur ses cases et tourne dans son sens`() {
-        val g = BoardGeometry(w, h, BLOCKED_PAIR)
-        val east = g.placement(BLOCKED_PAIR.buses[0], BusPose(BusPhase.YARD, 0f, -1, -1f, 0))
-        near(g.yardLeft + g.cell, east.x)
-        near(g.yardTop + 2.5f * g.cell, east.y)
-        assertEquals(90f, east.angle)
-        assertEquals(g.cell, east.cell)
-        val north = g.placement(BLOCKED_PAIR.buses[1], BusPose(BusPhase.YARD, 0f, -1, -1f, 0))
-        near(g.yardLeft + 3.5f * g.cell, north.x)
-        near(g.yardTop + 2f * g.cell, north.y)
-        assertEquals(0f, north.angle)
-        assertEquals(listOf(0f, 90f, 180f, 270f), Dir.entries.map(BoardGeometry::angleOf))
+    fun `les perles s'empilent depuis la barre et la perle levee flotte au-dessus`() {
+        val g = BoardGeometry(w, h, TRAP)
+        for (i in TRAP.strands.indices) {
+            val bottom = g.bead(i, 0)
+            val next = g.bead(i, 1)
+            assertTrue(bottom.y < g.barY(i))
+            assertTrue(next.y < bottom.y)
+            assertEquals(bottom.x, next.x)
+            assertTrue(g.threadTop(i) < g.bead(i, TRAP.strands[i].capacity - 1).y)
+            assertTrue(g.hover(i).y < g.threadTop(i))
+            // Tout reste dans la rangée.
+            assertTrue(g.hover(i).y - g.bead / 2 >= g.rowTop(i))
+        }
+        // Un fil plus long monte plus haut.
+        assertTrue(g.threadTop(0) < g.threadTop(2))
     }
 
     @Test
-    fun `le sursaut avance puis revient`() {
-        val g = BoardGeometry(w, h, BLOCKED_PAIR)
-        val bus = BLOCKED_PAIR.buses[0]
-        val rest = g.placement(bus, BusPose(BusPhase.YARD, 0f, -1, -1f, 0))
-        val mid = g.placement(bus, BusPose(BusPhase.YARD, 0f, -1, 0.5f, 0))
-        val end = g.placement(bus, BusPose(BusPhase.YARD, 0f, -1, 1f, 0))
-        assertTrue(mid.x > rest.x + 0.1f * g.cell)
-        near(rest.x, end.x)
-        near(rest.y, mid.y)
-    }
-
-    @Test
-    fun `la sortie roule hors de la cour puis le minibus entre a quai par le haut`() {
-        val g = BoardGeometry(w, h, BLOCKED_PAIR)
-        val bus = BLOCKED_PAIR.buses[1]
-        val start = g.placement(bus, BusPose(BusPhase.EXITING, 0f, 1, -1f, 0))
-        val out = g.placement(bus, BusPose(BusPhase.EXITING, 0.499f, 1, -1f, 0))
-        assertEquals(1f, start.alpha)
-        assertTrue(out.y < g.yardTop - 0.9f * g.cell)
-        assertTrue(out.alpha < 0.05f)
-        val entering = g.placement(bus, BusPose(BusPhase.EXITING, 0.5f, 1, -1f, 0))
-        assertEquals(BoardGeometry.NOSE_DOWN, entering.angle)
-        assertTrue(entering.y < 0f)
-        val docked = g.placement(bus, BusPose(BusPhase.DOCKED, 1f, 1, -1f, 0))
-        near(docked.y, g.placement(bus, BusPose(BusPhase.EXITING, 1f, 1, -1f, 0)).y)
-        near(g.slotX(1), docked.x)
-        assertEquals(g.quayCell, docked.cell)
-        assertTrue(docked.y + g.quayCell <= g.quayHeight)
-        val leaving = g.placement(bus, BusPose(BusPhase.LEAVING, 0.5f, 1, -1f, 0))
-        assertTrue(leaving.y < docked.y)
-        assertEquals(0f, g.placement(bus, BusPose(BusPhase.GONE, 1f, 1, -1f, 0)).alpha)
-    }
-
-    @Test
-    fun `chaque sens sort par son bord`() {
-        val level = Campaign.level(30)
-        val g = BoardGeometry(w, h, level)
-        for (bus in level.buses) {
-            val p = g.placement(bus, BusPose(BusPhase.EXITING, 0.4999f, 0, -1f, 0))
-            val half = bus.len * g.cell / 2
-            when (bus.dir) {
-                Dir.N -> assertTrue(p.y + half <= g.yardTop + 1f)
-                Dir.S -> assertTrue(p.y - half >= g.yardTop + g.yardHeight - 1f)
-                Dir.W -> assertTrue(p.x + half <= g.yardLeft + 1f)
-                Dir.E -> assertTrue(p.x - half >= g.yardLeft + g.yardWidth - 1f)
+    fun `tout tient dans un ecran etroit ou plat`() {
+        for ((width, height) in listOf(720f to 1900f, 1600f to 700f)) {
+            val level = Campaign.level(60)
+            val g = BoardGeometry(width, height, level)
+            for (i in level.strands.indices) {
+                val box = g.hit(i)
+                assertTrue(box.left >= 0f && box.left + box.width <= width + 0.5f, "fil $i")
+                assertTrue(g.hover(i).y - g.bead / 2 >= g.rowTop(i) - 0.5f, "fil $i")
+                assertTrue(g.barY(i) <= g.rowTop(i) + g.rowHeight)
             }
         }
     }
 
     @Test
-    fun `la file serpente sur deux rangs entre le quai et la cour`() {
-        val g = BoardGeometry(w, h, BLOCKED_PAIR)
-        val head = g.queuePoint(0f)
-        val second = g.queuePoint(1f)
-        assertTrue(second.x > head.x)
-        near(head.y, second.y)
-        near((head.x + second.x) / 2, g.queuePoint(0.5f).x)
-        val turn = g.queuePoint(g.perRow.toFloat())
-        near(g.queuePoint(g.perRow - 1f).x, turn.x)
-        assertTrue(turn.y > head.y)
-        assertTrue(g.queuePoint(g.perRow + 1f).x < turn.x)
-        assertEquals(g.perRow * 2, g.visible)
-        assertTrue(head.y - g.token / 2 >= g.quayHeight)
-        assertTrue(turn.y + g.token / 2 <= g.yardTopLimit)
-        assertEquals(head, g.queuePoint(-3f))
+    fun `le vol suit un arc au-dessus des deux fils`() {
+        val g = BoardGeometry(w, h, Level(listOf(strand(4), strand(4))))
+        val from = g.bead(0, 0)
+        val to = g.bead(1, 0)
+        assertEquals(from, g.flight(from, to, 0f))
+        assertEquals(to.x, g.flight(from, to, 1f).x, 0.01f)
+        assertEquals(to.y, g.flight(from, to, 1f).y, 0.01f)
+        val mid = g.flight(from, to, 0.5f)
+        assertTrue(mid.y < from.y && mid.x > from.x && mid.x < to.x)
+        assertEquals(0.5f, BoardGeometry.easeInOut(0.5f), 0.001f)
+        assertEquals(1f, BoardGeometry.easeOut(1f))
     }
 
-    @Test
-    fun `les sieges se remplissent deux par deux depuis l'arriere`() {
-        val g = BoardGeometry(w, h, BLOCKED_PAIR)
-        val bus = BLOCKED_PAIR.buses[0]
-        val s0 = g.seat(bus, 0, 0)
-        val s1 = g.seat(bus, 0, 1)
-        val s2 = g.seat(bus, 0, 2)
-        assertTrue(s0.x < g.slotX(0) && s1.x > g.slotX(0))
-        near(s0.y, s1.y)
-        assertTrue(s2.y > s0.y)
-        near(s0.x, s2.x)
-        assertTrue(g.seat(bus, 0, 3).y < g.quayHeight)
-        assertEquals(1f, BoardGeometry.easeIn(1f))
-        assertEquals(0.75f, BoardGeometry.easeOut(0.5f))
+    private companion object {
+        const val MIN_TARGET_DP = 44f
     }
 }
