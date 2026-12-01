@@ -101,9 +101,11 @@ object Rules {
             events += MoveEvent.Revealed(from, left.lastIndex, left.last())
         }
         val next = GameState(state.level, piles, hidden, Status.PLAYING)
-        if (next.isClosed(to)) {
-            events += MoveEvent.Closed(to, kind)
-            state.level.strands.forEachIndexed { i, s -> if (s.lock == kind) events += MoveEvent.Unlocked(i, kind) }
+        // Le collier se finit sur le fil d'arrivée, ou sur celui de départ quand la perle ôtée était la seule intruse.
+        for (strand in listOf(to, from)) {
+            val closed = next.top(strand)?.takeIf { next.isClosed(strand) && it !in state.closedKinds } ?: continue
+            events += MoveEvent.Closed(strand, closed)
+            state.level.strands.forEachIndexed { i, s -> if (s.lock == closed) events += MoveEvent.Unlocked(i, closed) }
         }
         return MoveResult.Moved(conclude(next), events)
     }

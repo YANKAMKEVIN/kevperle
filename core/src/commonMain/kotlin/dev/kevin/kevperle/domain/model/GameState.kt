@@ -2,8 +2,14 @@ package dev.kevin.kevperle.domain.model
 
 enum class Status { PLAYING, WON, LOST }
 
-/** Pourquoi la partie est perdue : plus aucune perle ne peut bouger. */
-enum class LossReason { STUCK }
+/** Pourquoi la partie est perdue. */
+enum class LossReason {
+    /** Plus aucune perle ne peut bouger. */
+    STUCK,
+
+    /** Les perles bougent encore, mais le solveur a prouvé qu'on ne peut plus finir tous les colliers. */
+    DEAD_END,
+}
 
 /**
  * État d'une partie : les perles de chaque fil ([piles], de bas en haut) et, pour chaque fil, le nombre

@@ -6,7 +6,7 @@ import dev.kevin.kevperle.domain.model.Level
 
 /** Le collier du jour : un niveau par jour, le même pour tout le monde (la graine est le jour). */
 object Daily {
-    private val PARAMS = GenParams(kinds = 5, lengths = true, hidden = true, locks = 1, minMoves = 18)
+    private val PARAMS = GenParams(kinds = 5, lengths = true, hidden = true, locks = 1, minMoves = 24)
 
     fun level(day: Long): Level = LevelGenerator.generate(PARAMS, DAY_SEED + day)
 

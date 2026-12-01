@@ -50,7 +50,16 @@ class GameDeps(
     val clock: () -> Long,
     /** Fil de calcul du solveur (indices, impasses). */
     val solver: CoroutineDispatcher,
+    /** Le niveau d'un mode de jeu (campagne ou collier du jour ; remplaçable dans les tests). */
+    val levels: (GameMode) -> Level = ::standardLevel,
 )
+
+/** Le niveau d'un mode de jeu : campagne figée ou collier du jour. */
+fun standardLevel(mode: GameMode): Level =
+    when (mode) {
+        is GameMode.Route -> Campaign.level(mode.number)
+        is GameMode.Daily -> Daily.level(mode.day)
+    }
 
 /**
  * Le déroulé d'une partie, en Kotlin pur. Le geste est « toucher un fil, puis un autre » : le premier
@@ -70,22 +79,18 @@ class GameController(
     private var refusedStamp = 0
     private var outcome: Job? = null
     private var analysis: Job? = null
+    private var sounds: Job? = null
 
     val state: StateFlow<GameUiState>
 
     init {
         val progress = deps.observeProgress().value
-        val saved: SavedRun?
-        when (mode) {
-            is GameMode.Route -> {
-                level = Campaign.level(mode.number)
-                saved = progress.run.takeIf { mode.number == progress.level }
+        level = deps.levels(mode)
+        val saved =
+            when (mode) {
+                is GameMode.Route -> progress.run.takeIf { mode.number == progress.level }
+                is GameMode.Daily -> progress.daily.run.takeIf { progress.daily.runDay == mode.day }
             }
-            is GameMode.Daily -> {
-                level = Daily.level(mode.day)
-                saved = progress.daily.run.takeIf { progress.daily.runDay == mode.day }
-            }
-        }
         session = GameSession(level, saved ?: SavedRun())
         scene = BoardScene(level, deps.timing).also { it.reset(session.state) }
         mutable = MutableStateFlow(snapshot(GameUiState(mode, session.state)))
@@ -167,6 +172,7 @@ class GameController(
     private fun undo() {
         if (!session.undo()) return
         outcome?.cancel()
+        sounds?.cancel()
         scene.reset(session.state)
         deps.feedback.undo()
         save()
@@ -176,6 +182,7 @@ class GameController(
 
     private fun restart() {
         outcome?.cancel()
+        sounds?.cancel()
         session.restart()
         scene.reset(session.state)
         save()
@@ -199,7 +206,10 @@ class GameController(
         }
     }
 
-    /** Cherche en arrière-plan si la position reste gagnable, et quel coup montrer pendant le tutoriel. */
+    /**
+     * Cherche en arrière-plan si la position reste gagnable, et quel coup montrer pendant le tutoriel.
+     * Une impasse prouvée s'annonce comme un échec : court, expliqué, réparable d'un toucher.
+     */
     private fun analyse() {
         analysis?.cancel()
         if (session.state.status != Status.PLAYING) return
@@ -209,12 +219,9 @@ class GameController(
             scope.launch {
                 val solution = withContext(deps.solver) { Solver.solve(current, ANALYSIS_BUDGET) }
                 if (session.state !== current) return@launch
-                mutable.update {
-                    it.copy(
-                        deadEnd = solution.verdict == Verdict.DEAD,
-                        pointAt = if (teaching) solution.moves.firstOrNull() else null,
-                    )
-                }
+                val dead = solution.verdict == Verdict.DEAD
+                mutable.update { it.copy(deadEnd = dead, pointAt = if (teaching) solution.moves.firstOrNull() else null) }
+                if (dead) conclude(Overlay.Lost(LossReason.DEAD_END)) { deps.feedback.lose() }
             }
     }
 
@@ -268,16 +275,17 @@ class GameController(
 
     private fun play(cues: List<Cue>) {
         if (cues.isEmpty()) return
-        scope.launch {
-            for (cue in cues) {
-                delay((cue.at - deps.clock()).coerceAtLeast(0).coerceAtMost(MAX_CUE_DELAY))
-                when (cue.kind) {
-                    CueKind.LAND -> deps.feedback.land(cue.step)
-                    CueKind.CLOSE -> deps.feedback.close()
-                    CueKind.UNLOCK -> deps.feedback.unlock()
+        sounds =
+            scope.launch {
+                for (cue in cues) {
+                    delay((cue.at - deps.clock()).coerceAtLeast(0).coerceAtMost(MAX_CUE_DELAY))
+                    when (cue.kind) {
+                        CueKind.LAND -> deps.feedback.land(cue.step)
+                        CueKind.CLOSE -> deps.feedback.close()
+                        CueKind.UNLOCK -> deps.feedback.unlock()
+                    }
                 }
             }
-        }
     }
 
     private fun save() {

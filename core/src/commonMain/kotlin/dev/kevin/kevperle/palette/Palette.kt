@@ -12,7 +12,7 @@ data class BeadTone(
 /**
  * Palette du jeu, en ARGB, en Kotlin pur pour être vérifiée par les tests du moteur (contraste,
  * daltonismes). L'écran la lit telle quelle. Fond crème, texte brun, bois clair du présentoir,
- * pagne indigo de l'atelier ; une seule couleur d'action (le violet velours des boutons) que rien
+ * pagne indigo de l'atelier ; une seule couleur d'action (le vert émeraude des boutons) que rien
  * d'autre n'utilise. Les sept perles restent distinctes pour tous les regards et ont chacune leur forme.
  */
 object Palette {
@@ -27,10 +27,10 @@ object Palette {
     const val INK_SOFT = 0xFF6B4E3A
     const val INK_FAINT = 0x666B4E3A
 
-    // Action (boutons seulement) : violet velours d'écrin.
-    const val ACTION = 0xFF8E3B9E
-    const val ACTION_LIGHT = 0xFFB86FCB
-    const val ACTION_DEEP = 0xFF5E2373
+    // Action (boutons seulement) : vert émeraude.
+    const val ACTION = 0xFF006D5B
+    const val ACTION_LIGHT = 0xFF3FA88F
+    const val ACTION_DEEP = 0xFF004A3D
 
     // Récompenses, indices, fermoirs dorés.
     const val GOLD = 0xFFFFC53D

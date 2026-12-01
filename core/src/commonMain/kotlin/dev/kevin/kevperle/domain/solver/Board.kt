@@ -17,7 +17,9 @@ internal class Board private constructor(
     /** Fils interchangeables (même longueur, même fermoir) : la position les confond. */
     private val groups: List<IntArray>,
 ) {
-    fun encode(state: GameState): Array<String> = Array(state.piles.size) { i -> String(CharArray(state.piles[i].size) { j -> letter(state.piles[i][j]) }) }
+    fun encode(
+        state: GameState,
+    ): Array<String> = Array(state.piles.size) { i -> String(CharArray(state.piles[i].size) { j -> letter(state.piles[i][j]) }) }
 
     private fun closed(pile: String): Boolean {
         if (pile.isEmpty()) return false
@@ -45,23 +47,34 @@ internal class Board private constructor(
         for (from in piles.indices) {
             val src = piles[from]
             if (src.isEmpty() || closed(src) || locked(from, mask)) continue
-            val c = src[src.length - 1]
             var emptyGroups = 0L
             for (to in piles.indices) {
-                if (to == from || locked(to, mask)) continue
-                val dst = piles[to]
-                if (dst.length >= caps[to] || closed(dst)) continue
-                if (dst.isEmpty()) {
+                if (!accepts(piles, to, from, src[src.length - 1], mask)) continue
+                if (piles[to].isEmpty()) {
                     val bit = 1L shl groupOf[to]
                     if (emptyGroups and bit != 0L) continue
                     emptyGroups = emptyGroups or bit
-                } else if (dst[dst.length - 1] != c) {
-                    continue
                 }
                 list += Move(from, to)
             }
         }
         return list
+    }
+
+    /** Le fil [to] peut recevoir la perle [c] venue de [from]. */
+    private fun accepts(
+        piles: Array<String>,
+        to: Int,
+        from: Int,
+        c: Char,
+        mask: Int,
+    ): Boolean {
+        val dst = piles[to]
+        return to != from &&
+            !locked(to, mask) &&
+            dst.length < caps[to] &&
+            !closed(dst) &&
+            (dst.isEmpty() || dst[dst.length - 1] == c)
     }
 
     fun play(

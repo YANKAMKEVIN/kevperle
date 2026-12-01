@@ -70,8 +70,8 @@ object Campaign {
     fun seed(number: Int): Long = if (number <= LEVELS) SEEDS[number - 1] else ENDLESS_SEED + number
 
     /**
-     * Paramètres du générateur : une sorte de plus à mi-monde, une nouveauté par monde, et un coup de
-     * collier sur les niveaux corsés.
+     * Paramètres du générateur : une nouveauté par monde, une sorte de plus à mi-monde et sur les
+     * niveaux corsés, et une solution qui s'allonge d'un coup à chaque niveau.
      */
     fun params(number: Int): GenParams {
         val stage = stage(number)
@@ -79,16 +79,17 @@ object Campaign {
         val hard = isHard(number) || number > LEVELS
         val base = STAGE_PARAMS[stage]
         val kinds = (base.kinds + step / HALF + if (hard) 1 else 0).coerceAtMost(Kind.entries.size)
-        return base.copy(kinds = kinds, minMoves = kinds * MOVES_PER_KIND + step / 2 + if (hard) HARD_BONUS else 0)
+        return base.copy(kinds = kinds, minMoves = BASE_MOVES + stage * STAGE_MOVES + step + if (hard) HARD_BONUS else 0)
     }
 
     /** Fourchette de longueur de solution visée pour un niveau figé (sert au choix des graines). */
     fun target(number: Int): IntRange = params(number).minMoves.let { it..it + TARGET_SPAN }
 
     private const val HALF = 5
-    private const val MOVES_PER_KIND = 3
-    private const val HARD_BONUS = 4
-    private const val TARGET_SPAN = 12
+    private const val BASE_MOVES = 8
+    private const val STAGE_MOVES = 4
+    private const val HARD_BONUS = 3
+    private const val TARGET_SPAN = 8
     private const val ENDLESS_SEED = 7_000L
 
     private val STAGE_PARAMS =
@@ -96,9 +97,9 @@ object Campaign {
             GenParams(kinds = 3),
             GenParams(kinds = 3, lengths = true),
             GenParams(kinds = 4, lengths = true, hidden = true),
-            GenParams(kinds = 4, lengths = true, locks = 1),
+            GenParams(kinds = 5, lengths = true, locks = 1),
             GenParams(kinds = 5, lengths = true, hidden = true, locks = 1),
-            GenParams(kinds = 5, lengths = true, hidden = true, locks = 2),
+            GenParams(kinds = 6, lengths = true, hidden = true, locks = 2),
         )
 
     /** Graines retenues par `outils/ChoisirGraines` (une par niveau, les quatre premières inutilisées). */
@@ -108,12 +109,12 @@ object Campaign {
             0,
             0,
             0,
-            5003,
+            5025,
             6000,
             7000,
             8004,
             9007,
-            36658,
+            10015,
             11000,
             12000,
             13002,
@@ -127,7 +128,7 @@ object Campaign {
             21001,
             22001,
             23001,
-            24003,
+            24007,
             25000,
             26000,
             27001,
@@ -136,38 +137,38 @@ object Campaign {
             30003,
             31000,
             32000,
-            33001,
-            34001,
+            33006,
+            34000,
             35002,
-            36021,
-            37002,
-            38000,
-            39007,
-            40002,
+            36019,
+            37011,
+            38001,
+            39039,
+            40022,
             41005,
-            42001,
-            43007,
-            44002,
+            42004,
+            43004,
+            44000,
             45004,
             46001,
-            47006,
-            48013,
-            49013,
+            47001,
+            48010,
+            49000,
             50000,
-            51004,
-            52035,
-            53033,
-            54061,
-            55034,
-            56078,
-            57042,
-            58013,
-            59005,
-            60061,
+            51016,
+            52015,
+            53004,
+            54047,
+            55050,
+            56003,
+            57045,
+            58077,
+            59197,
+            60031,
         )
 }
 
-/** Les quatre niveaux faits main : un geste, la même sorte, le fil vide, puis le droit à l'erreur. */
+/** Les quatre niveaux faits main : un geste, la même sorte, le fil vide, puis le droit à l'erreur (un piège). */
 internal object Handmade {
     private val A = Kind.CORAIL
     private val B = Kind.INDIGO
@@ -178,14 +179,7 @@ internal object Handmade {
             Level(listOf(Strand(4, listOf(A, A, A)), Strand(4, listOf(A)))),
             Level(listOf(Strand(3, listOf(A, A, B)), Strand(3, listOf(B, B)), Strand(3, listOf(A)))),
             Level(listOf(Strand(3, listOf(A, B, A)), Strand(3, listOf(B, A, B)), Strand(3))),
-            Level(
-                listOf(
-                    Strand(4, listOf(A, B, C, A)),
-                    Strand(4, listOf(B, C, A, B)),
-                    Strand(4, listOf(C, A, B, C)),
-                    Strand(4),
-                    Strand(4),
-                ),
-            ),
+            // Le piège : poser l'indigo sur le fil vide finit le collier corail trop tôt, et tout se bloque.
+            Level(listOf(Strand(3, listOf(A, A, B)), Strand(3, listOf(B, C, C)), Strand(2))),
         )
 }
