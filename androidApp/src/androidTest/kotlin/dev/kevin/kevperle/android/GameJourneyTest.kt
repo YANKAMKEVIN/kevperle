@@ -3,11 +3,14 @@ package dev.kevin.kevperle.android
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.SystemClock
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -60,6 +63,10 @@ class GameJourneyTest {
 
     private fun ComposeTestRule.tap(tag: String) {
         waitTag(tag)
+        // Un bouton au bas d'un écran qui défile doit d'abord être amené à l'écran.
+        if (onAllNodes(hasTestTag(tag) and hasAnyAncestor(hasScrollAction())).fetchSemanticsNodes().isNotEmpty()) {
+            onNodeWithTag(tag).performScrollTo()
+        }
         onNodeWithTag(tag).performClick()
         waitForIdle()
     }
