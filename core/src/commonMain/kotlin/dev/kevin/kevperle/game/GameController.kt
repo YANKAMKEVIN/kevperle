@@ -267,7 +267,8 @@ class GameController(
         outcome?.cancel()
         outcome =
             scope.launch {
-                delay((scene.settleAt - deps.clock()).coerceAtLeast(0))
+                // Victoire : on savoure la grille résolue un instant avant que la fenêtre ne la recouvre.
+                delay((scene.settleAt - deps.clock()).coerceAtLeast(0) + if (overlay is Overlay.Won) deps.timing.solvedHoldMs else 0L)
                 cue()
                 mutable.update { it.copy(overlay = overlay) }
             }
