@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">رجوع</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">متابعة المستوى %1$d</string>
+    <string name="home_daily_locked">عقد اليوم ابتداءً من المستوى %1$d</string>
+    <string name="home_daily_done">اكتمل عقد اليوم</string>
+    <string name="home_daily_pitch">عقد واحد كل يوم، نفسه للجميع</string>
+    <plurals name="stars">
+        <item quantity="zero">%1$d نجمة</item>
+        <item quantity="one">نجمة واحدة</item>
+        <item quantity="two">نجمتان</item>
+        <item quantity="few">%1$d نجوم</item>
+        <item quantity="many">%1$d نجمة</item>
+        <item quantity="other">%1$d نجمة</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="zero">صندوق بعد %1$d مستوى</item>
+        <item quantity="one">صندوق بعد مستوى واحد</item>
+        <item quantity="two">صندوق بعد مستويين</item>
+        <item quantity="few">صندوق بعد %1$d مستويات</item>
+        <item quantity="many">صندوق بعد %1$d مستوى</item>
+        <item quantity="other">صندوق بعد %1$d مستوى</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="zero">%1$d يوم متتالٍ</item>
+        <item quantity="one">يوم واحد متتالٍ</item>
+        <item quantity="two">يومان متتاليان</item>
+        <item quantity="few">%1$d أيام متتالية</item>
+        <item quantity="many">%1$d يومًا متتاليًا</item>
+        <item quantity="other">%1$d يوم متتالٍ</item>
+    </plurals>
+
+    <!-- Mondes de la campagne -->
+    <string name="stage_0">ورشة آوا</string>
+    <string name="stage_1">السوق</string>
+    <string name="stage_2">ضفة النهر</string>
+    <string name="stage_3">فناء الخالات</string>
+    <string name="stage_4">العرس</string>
+    <string name="stage_5">الاحتفال الكبير</string>
+
+    <!-- Perles : une couleur et une forme -->
+    <string name="kind_corail">مرجان</string>
+    <string name="kind_indigo">نيلة</string>
+    <string name="kind_safran">زعفران</string>
+    <string name="kind_menthe">نعناع</string>
+    <string name="kind_prune">برقوق</string>
+    <string name="kind_ciel">سماء</string>
+    <string name="kind_terre">تراب</string>
+    <string name="shape_rond">كرة</string>
+    <string name="shape_losange">معيّن</string>
+    <string name="shape_carre">مربع</string>
+    <string name="shape_triangle">مثلث</string>
+    <string name="shape_goutte">قطرة</string>
+    <string name="shape_hexagone">مسدّس</string>
+    <string name="shape_fleur">زهرة</string>
+    <string name="bead_named">«%1$s، %2$s»</string>
+    <string name="bead_hidden">خرزة مخفية</string>
+
+    <!-- Partie -->
+    <string name="game_level">المستوى %1$d</string>
+    <string name="game_daily">عقد اليوم</string>
+    <string name="game_hard">مستوى صعب</string>
+    <string name="game_beyond">ما وراء الورشة</string>
+    <string name="game_pause">إيقاف مؤقت</string>
+    <string name="game_necklaces_short">العقود</string>
+    <string name="game_necklaces">العقود المكتملة: %1$d من %2$d</string>
+    <string name="strand_label">الخيط %1$d، الخرزات: %2$d من %3$d</string>
+    <string name="strand_top">في الطرف: %1$s</string>
+    <string name="strand_closed">عقد مكتمل</string>
+    <string name="strand_locked">يقفله مشبك %1$s</string>
+    <string name="strand_selected">خرزة مرفوعة</string>
+    <string name="strand_target">يمكنه استقبال الخرزة</string>
+    <string name="strand_advised">مُقترَح</string>
+    <string name="tool_undo">تراجع</string>
+    <string name="tool_hint">تلميح</string>
+    <string name="tool_restart">إعادة اللعب</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">المس خيطًا لترفع خرزته، ثم خيطًا آخر لتضعها عليه.</string>
+    <string name="lesson_match">توضع الخرزة على نوعها: اللون نفسه، والشكل نفسه.</string>
+    <string name="lesson_empty">الخيط الفارغ يقبل أي خرزة: استعمله لتصل إلى ما تحت.</string>
+    <string name="lesson_undo">العقد المكتمل لا يتحرك بعد ذلك. لست متأكدًا؟ التراجع مجاني.</string>
+    <string name="lesson_lengths">الخيوط بأطوال مختلفة: يحتاج العقد خيطًا طويلًا بما يكفي.</string>
+    <string name="lesson_hidden">الخرزات الرمادية مخفية: تكشف عن نفسها عندما تصل إلى الطرف.</string>
+    <string name="lesson_clasps">الخيط ذو المشبك يُفتح عندما يكتمل العقد الذي يحمل رمزه.</string>
+    <string name="hint_close">ضع خرزة %1$s هذه: سيكتمل عقدها.</string>
+    <string name="hint_unlock">أكمل عقد %1$s: سيُفتح مشبك.</string>
+    <string name="hint_stack">ضع خرزة %1$s هذه فوق أخواتها.</string>
+    <string name="hint_park">أبعد خرزة %1$s هذه جانبًا: إنها تعيق ما تحتها.</string>
+    <string name="hint_park_under">أبعد خرزة %1$s هذه جانبًا: إنها تخفي خرزة %2$s.</string>
+    <string name="hint_none">لا نصيحة هنا: القرار لك.</string>
+    <string name="dead_end">لم يعد ممكنًا إكمال كل العقود من هنا. تراجع عن خطوة!</string>
+    <string name="refused_empty">هذا الخيط فارغ: لا شيء لتأخذه.</string>
+    <string name="refused_closed">هذا العقد مكتمل: لا نلمسه بعد الآن.</string>
+    <string name="refused_locked">خيط يقفله مشبك: أكمل أولًا عقد %1$s.</string>
+    <string name="refused_full">هذا الخيط ممتلئ.</string>
+    <string name="refused_mismatch">توضع الخرزة على نوعها، أو على خيط فارغ.</string>
+    <string name="upcoming">المستوى %1$d: %2$s</string>
+    <string name="feature_lengths">خيوط بأطوال مختلفة</string>
+    <string name="feature_hidden">خرزات مخفية</string>
+    <string name="feature_clasps">خيوط بمشابك</string>
+
+    <!-- Pause -->
+    <string name="pause_title">إيقاف مؤقت</string>
+    <string name="pause_saved">لعبتك محفوظة، خطوةً خطوة.</string>
+    <string name="pause_resume">متابعة</string>
+    <string name="pause_restart">البدء من جديد</string>
+    <string name="pause_home">الرئيسية</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">نظمٌ متقن!</string>
+    <string name="win_title_1">عقد مثالي!</string>
+    <string name="win_title_2">يا لها من حلية!</string>
+    <string name="win_title_3">كم يلمع!</string>
+    <string name="win_title_4">أنامل سحرية!</string>
+    <string name="win_title_5">عمل جميل!</string>
+    <string name="win_title_6">كل شيء مرتّب!</string>
+    <string name="win_title_7">رائع!</string>
+    <plurals name="win_praise_3">
+        <item quantity="zero">في %1$d خطوة، بلا مساعدة ولا تراجع: مثالي.</item>
+        <item quantity="one">في خطوة واحدة، بلا مساعدة ولا تراجع: مثالي.</item>
+        <item quantity="two">في خطوتين، بلا مساعدة ولا تراجع: مثالي.</item>
+        <item quantity="few">في %1$d خطوات، بلا مساعدة ولا تراجع: مثالي.</item>
+        <item quantity="many">في %1$d خطوةً، بلا مساعدة ولا تراجع: مثالي.</item>
+        <item quantity="other">في %1$d خطوة، بلا مساعدة ولا تراجع: مثالي.</item>
+    </plurals>
+    <plurals name="win_praise_2">
+        <item quantity="zero">في %1$d خطوة، دون أي تلميح: أحسنت.</item>
+        <item quantity="one">في خطوة واحدة، دون أي تلميح: أحسنت.</item>
+        <item quantity="two">في خطوتين، دون أي تلميح: أحسنت.</item>
+        <item quantity="few">في %1$d خطوات، دون أي تلميح: أحسنت.</item>
+        <item quantity="many">في %1$d خطوةً، دون أي تلميح: أحسنت.</item>
+        <item quantity="other">في %1$d خطوة، دون أي تلميح: أحسنت.</item>
+    </plurals>
+    <plurals name="win_praise_1">
+        <item quantity="zero">اكتملت كل العقود، في %1$d خطوة وبقليل من المساعدة.</item>
+        <item quantity="one">اكتملت كل العقود، في خطوة واحدة وبقليل من المساعدة.</item>
+        <item quantity="two">اكتملت كل العقود، في خطوتين وبقليل من المساعدة.</item>
+        <item quantity="few">اكتملت كل العقود، في %1$d خطوات وبقليل من المساعدة.</item>
+        <item quantity="many">اكتملت كل العقود، في %1$d خطوةً وبقليل من المساعدة.</item>
+        <item quantity="other">اكتملت كل العقود، في %1$d خطوة وبقليل من المساعدة.</item>
+    </plurals>
+    <string name="win_chest_open">فُتح الصندوق! ينضم عقد «%1$s» إلى علبة مجوهراتك.</string>
+    <string name="win_unlock">في المستوى التالي: %1$s.</string>
+    <string name="win_continue">متابعة</string>
+
+    <!-- Échec -->
+    <string name="lost_stuck_title">لا خطوة بعد الآن!</string>
+    <string name="lost_stuck_text">لا يمكن لأي خرزة في الأطراف أن تذهب إلى أي مكان: العقد المكتمل لا يتحرك.</string>
+    <string name="lost_dead_title">طريق مسدود!</string>
+    <string name="lost_dead_text">ما زالت الخرزات تتحرك، لكن لم يعد ممكنًا إكمال كل العقود من هنا.</string>
+    <string name="lost_undo">التراجع عن آخر خطوة</string>
+    <string name="lost_restart">البدء من جديد</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_music">الموسيقى</string>
+    <string name="settings_sfx">المؤثرات الصوتية</string>
+    <string name="settings_haptics">الاهتزاز</string>
+    <string name="how_title">طريقة اللعب</string>
+    <string name="how_1">المس خيطًا: ترتفع خرزة طرفه. المس خيطًا آخر: تحطّ عليه.</string>
+    <string name="how_2">توضع الخرزة على خرزة من نوعها (اللون نفسه، والشكل نفسه) أو على خيط فارغ.</string>
+    <string name="how_3">الخيط الذي يجمع كل خرزات نوع واحد يصبح عقدًا مكتملًا: يُغلق مشبكه.</string>
+    <string name="how_4">التراجع والتلميح والبدء من جديد مجانية وبلا حدود.</string>
+    <string name="settings_fair">لا إعلانات مفروضة هنا، ولا أرواح، ولا انتظار، ولا حساب. كل شيء يعمل دون اتصال.</string>
+    <string name="settings_reset">مسح تقدمي</string>
+    <string name="settings_reset_confirm">المس مرة أخرى لمسح كل شيء</string>
+    <string name="settings_version">الإصدار %1$s</string>
+
+    <!-- Écrin -->
+    <string name="album_title">علبة مجوهراتي</string>
+    <string name="album_progress">%1$d / %2$d مستوى</string>
+    <string name="album_locked">يُفتح في المستوى %1$d</string>
+    <string name="album_stamp_done">حصلت على العقد</string>
+    <string name="album_stamp_todo">عقد لم تربحه بعد</string>
+    <plurals name="album_best_streak">
+        <item quantity="zero">أفضل سلسلة: %1$d يوم</item>
+        <item quantity="one">أفضل سلسلة: يوم واحد</item>
+        <item quantity="two">أفضل سلسلة: يومان</item>
+        <item quantity="few">أفضل سلسلة: %1$d أيام</item>
+        <item quantity="many">أفضل سلسلة: %1$d يومًا</item>
+        <item quantity="other">أفضل سلسلة: %1$d يوم</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="zero">و%1$d مستوى رابح ما وراء الورشة.</item>
+        <item quantity="one">ومستوى واحد رابح ما وراء الورشة.</item>
+        <item quantity="two">ومستويان رابحان ما وراء الورشة.</item>
+        <item quantity="few">و%1$d مستويات رابحة ما وراء الورشة.</item>
+        <item quantity="many">و%1$d مستوى رابحًا ما وراء الورشة.</item>
+        <item quantity="other">و%1$d مستوى رابح ما وراء الورشة.</item>
+    </plurals>
+    <string name="settings_language">اللغة</string>
+    <string name="language_device">لغة الهاتف</string>
+</resources>

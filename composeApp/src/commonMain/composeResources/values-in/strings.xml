@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Kembali</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">Lanjutkan level %1$d</string>
+    <string name="home_daily_locked">Kalung hari ini mulai level %1$d</string>
+    <string name="home_daily_done">Kalung hari ini selesai</string>
+    <string name="home_daily_pitch">Satu kalung sehari, sama untuk semua</string>
+    <plurals name="stars">
+        <item quantity="other">%1$d bintang</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="other">Peti dalam %1$d level</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="other">%1$d hari berturut-turut</item>
+    </plurals>
+
+    <!-- Mondes de la campagne -->
+    <string name="stage_0">Bengkel Awa</string>
+    <string name="stage_1">Pasar</string>
+    <string name="stage_2">Tepi Sungai</string>
+    <string name="stage_3">Halaman Para Bibi</string>
+    <string name="stage_4">Pesta Pernikahan</string>
+    <string name="stage_5">Pesta Besar</string>
+
+    <!-- Perles : une couleur et une forme -->
+    <string name="kind_corail">koral</string>
+    <string name="kind_indigo">nila</string>
+    <string name="kind_safran">kunyit</string>
+    <string name="kind_menthe">mint</string>
+    <string name="kind_prune">plum</string>
+    <string name="kind_ciel">langit</string>
+    <string name="kind_terre">tanah</string>
+    <string name="shape_rond">bulat</string>
+    <string name="shape_losange">belah ketupat</string>
+    <string name="shape_carre">kotak</string>
+    <string name="shape_triangle">segitiga</string>
+    <string name="shape_goutte">tetes</string>
+    <string name="shape_hexagone">segi enam</string>
+    <string name="shape_fleur">bunga</string>
+    <string name="bead_named">%1$s %2$s</string>
+    <string name="bead_hidden">manik tersembunyi</string>
+
+    <!-- Partie -->
+    <string name="game_level">Level %1$d</string>
+    <string name="game_daily">Kalung hari ini</string>
+    <string name="game_hard">Level sulit</string>
+    <string name="game_beyond">Di luar bengkel</string>
+    <string name="game_pause">Jeda</string>
+    <string name="game_necklaces_short">kalung</string>
+    <string name="game_necklaces">Kalung selesai: %1$d dari %2$d</string>
+    <string name="strand_label">Untai %1$d, %2$d dari %3$d manik</string>
+    <string name="strand_top">di ujung: %1$s</string>
+    <string name="strand_closed">kalung selesai</string>
+    <string name="strand_locked">dikunci gesper %1$s</string>
+    <string name="strand_selected">manik diangkat</string>
+    <string name="strand_target">bisa menerima manik</string>
+    <string name="strand_advised">disarankan</string>
+    <string name="tool_undo">Urungkan</string>
+    <string name="tool_hint">Petunjuk</string>
+    <string name="tool_restart">Main lagi</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">Sentuh satu untai untuk mengangkat maniknya, lalu untai lain untuk meletakkannya.</string>
+    <string name="lesson_match">Manik diletakkan di atas jenisnya: warna sama, bentuk sama.</string>
+    <string name="lesson_empty">Untai kosong menerima manik apa saja: pakai untuk menggali lebih dalam.</string>
+    <string name="lesson_undo">Kalung yang sudah selesai tidak bergerak lagi. Ragu? Urungkan itu gratis.</string>
+    <string name="lesson_lengths">Panjang untainya berbeda-beda: kalung butuh untai yang cukup panjang.</string>
+    <string name="lesson_hidden">Manik abu-abu tersembunyi: wujudnya terlihat saat sampai di ujung.</string>
+    <string name="lesson_clasps">Untai bergesper terbuka saat kalung dengan simbolnya selesai.</string>
+    <string name="hint_close">Letakkan manik %1$s ini: kalungnya akan selesai.</string>
+    <string name="hint_unlock">Selesaikan kalung %1$s: sebuah gesper akan terbuka.</string>
+    <string name="hint_stack">Letakkan manik %1$s ini di atas saudara-saudaranya.</string>
+    <string name="hint_park">Sisihkan manik %1$s ini: ia menghalangi manik di bawahnya.</string>
+    <string name="hint_park_under">Sisihkan manik %1$s ini: ia menutupi manik %2$s.</string>
+    <string name="hint_none">Tak ada saran di sini: kamu yang pilih.</string>
+    <string name="dead_end">Dari sini semua kalung tak mungkin lagi diselesaikan. Urungkan satu langkah!</string>
+    <string name="refused_empty">Untai ini kosong: tak ada yang bisa diambil.</string>
+    <string name="refused_closed">Kalung ini sudah selesai: jangan diubah lagi.</string>
+    <string name="refused_locked">Untai dikunci gesper: selesaikan dulu kalung %1$s.</string>
+    <string name="refused_full">Untai ini penuh.</string>
+    <string name="refused_mismatch">Manik diletakkan di atas jenisnya, atau di untai kosong.</string>
+    <string name="upcoming">Level %1$d: %2$s</string>
+    <string name="feature_lengths">untai dengan panjang berbeda</string>
+    <string name="feature_hidden">manik tersembunyi</string>
+    <string name="feature_clasps">untai bergesper</string>
+
+    <!-- Pause -->
+    <string name="pause_title">Jeda</string>
+    <string name="pause_saved">Permainanmu tersimpan, langkah demi langkah.</string>
+    <string name="pause_resume">Lanjutkan</string>
+    <string name="pause_restart">Mulai ulang</string>
+    <string name="pause_home">Beranda</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">Teruntai rapi!</string>
+    <string name="win_title_1">Kalung sempurna!</string>
+    <string name="win_title_2">Perhiasan yang indah!</string>
+    <string name="win_title_3">Berkilau!</string>
+    <string name="win_title_4">Tangan ajaib!</string>
+    <string name="win_title_5">Kerja bagus!</string>
+    <string name="win_title_6">Semua tersusun!</string>
+    <string name="win_title_7">Luar biasa!</string>
+    <plurals name="win_praise_3">
+        <item quantity="other">Dalam %1$d langkah, tanpa bantuan atau urung: sempurna.</item>
+    </plurals>
+    <plurals name="win_praise_2">
+        <item quantity="other">Dalam %1$d langkah, tanpa satu petunjuk pun: hebat.</item>
+    </plurals>
+    <plurals name="win_praise_1">
+        <item quantity="other">Semua kalung selesai, dalam %1$d langkah dan dengan sedikit bantuan.</item>
+    </plurals>
+    <string name="win_chest_open">Peti terbuka! Kalung “%1$s” masuk ke kotak perhiasanmu.</string>
+    <string name="win_unlock">Di level berikutnya: %1$s.</string>
+    <string name="win_continue">Lanjut</string>
+
+    <!-- Échec -->
+    <string name="lost_stuck_title">Tak ada langkah lagi!</string>
+    <string name="lost_stuck_text">Tak satu pun manik di ujung bisa pindah: kalung yang selesai tidak bergerak lagi.</string>
+    <string name="lost_dead_title">Jalan buntu!</string>
+    <string name="lost_dead_text">Manik masih bisa bergerak, tapi dari sini semua kalung tak mungkin lagi diselesaikan.</string>
+    <string name="lost_undo">Urungkan langkah terakhir</string>
+    <string name="lost_restart">Mulai lagi</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_music">Musik</string>
+    <string name="settings_sfx">Efek suara</string>
+    <string name="settings_haptics">Getaran</string>
+    <string name="how_title">Cara bermain</string>
+    <string name="how_1">Sentuh satu untai: manik di ujungnya terangkat. Sentuh untai lain: manik itu mendarat di sana.</string>
+    <string name="how_2">Manik diletakkan di atas manik sejenisnya (warna sama, bentuk sama) atau di untai kosong.</string>
+    <string name="how_3">Untai yang memuat semua manik dari satu jenis menjadi kalung selesai: gespernya tertutup.</string>
+    <string name="how_4">Urungkan, petunjuk, dan mulai lagi gratis tanpa batas.</string>
+    <string name="settings_fair">Di sini tak ada iklan paksaan, nyawa, waktu tunggu, atau akun. Semua bisa dimainkan offline.</string>
+    <string name="settings_reset">Hapus progresku</string>
+    <string name="settings_reset_confirm">Ketuk sekali lagi untuk menghapus semuanya</string>
+    <string name="settings_version">Versi %1$s</string>
+
+    <!-- Écrin -->
+    <string name="album_title">Kotak Perhiasanku</string>
+    <string name="album_progress">%1$d / %2$d level</string>
+    <string name="album_locked">Terbuka di level %1$d</string>
+    <string name="album_stamp_done">Kalung didapat</string>
+    <string name="album_stamp_todo">Kalung yang belum didapat</string>
+    <plurals name="album_best_streak">
+        <item quantity="other">rekor beruntun: %1$d hari</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="other">Dan %1$d level dimenangkan di luar bengkel.</item>
+    </plurals>
+    <string name="settings_language">Bahasa</string>
+    <string name="language_device">Bahasa ponsel</string>
+</resources>

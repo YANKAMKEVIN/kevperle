@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_title">Colliers\nde perles</string>
+    <string name="app_title" translatable="false">Colliers\nde perles</string>
     <string name="back">Retour</string>
 
     <!-- Accueil -->
@@ -160,4 +160,6 @@
         <item quantity="one">Et %1$d niveau gagné au-delà de l’atelier.</item>
         <item quantity="other">Et %1$d niveaux gagnés au-delà de l’atelier.</item>
     </plurals>
+    <string name="settings_language">Langue</string>
+    <string name="language_device">Langue du téléphone</string>
 </resources>

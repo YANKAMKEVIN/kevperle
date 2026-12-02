@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">返回</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">继续第 %1$d 关</string>
+    <string name="home_daily_locked">第 %1$d 关解锁每日项链</string>
+    <string name="home_daily_done">今日项链已完成</string>
+    <string name="home_daily_pitch">每天一条项链，人人相同</string>
+    <plurals name="stars">
+        <item quantity="other">%1$d 颗星</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="other">再过 %1$d 关开宝箱</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="other">连续 %1$d 天</item>
+    </plurals>
+
+    <!-- Mondes de la campagne -->
+    <string name="stage_0">阿瓦的作坊</string>
+    <string name="stage_1">集市</string>
+    <string name="stage_2">河岸</string>
+    <string name="stage_3">阿姨们的院子</string>
+    <string name="stage_4">婚礼</string>
+    <string name="stage_5">盛大庆典</string>
+
+    <!-- Perles : une couleur et une forme -->
+    <string name="kind_corail">珊瑚红</string>
+    <string name="kind_indigo">靛蓝</string>
+    <string name="kind_safran">藏红</string>
+    <string name="kind_menthe">薄荷绿</string>
+    <string name="kind_prune">梅紫</string>
+    <string name="kind_ciel">天蓝</string>
+    <string name="kind_terre">土褐</string>
+    <string name="shape_rond">圆形</string>
+    <string name="shape_losange">菱形</string>
+    <string name="shape_carre">方形</string>
+    <string name="shape_triangle">三角形</string>
+    <string name="shape_goutte">水滴形</string>
+    <string name="shape_hexagone">六角形</string>
+    <string name="shape_fleur">花形</string>
+    <string name="bead_named">%1$s%2$s</string>
+    <string name="bead_hidden">隐藏的珠子</string>
+
+    <!-- Partie -->
+    <string name="game_level">第 %1$d 关</string>
+    <string name="game_daily">每日项链</string>
+    <string name="game_hard">困难关卡</string>
+    <string name="game_beyond">作坊之外</string>
+    <string name="game_pause">暂停</string>
+    <string name="game_necklaces_short">项链</string>
+    <string name="game_necklaces">已完成项链：%1$d / %2$d</string>
+    <string name="strand_label">第 %1$d 根线，%2$d / %3$d 颗珠子</string>
+    <string name="strand_top">最外端：%1$s</string>
+    <string name="strand_closed">项链已完成</string>
+    <string name="strand_locked">被%1$s扣锁住</string>
+    <string name="strand_selected">珠子已拿起</string>
+    <string name="strand_target">可以放这颗珠子</string>
+    <string name="strand_advised">推荐</string>
+    <string name="tool_undo">撤销</string>
+    <string name="tool_hint">提示</string>
+    <string name="tool_restart">重玩</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">点一根线拿起它的珠子，再点另一根线放下去。</string>
+    <string name="lesson_match">珠子只能放在同类上：同颜色，同形状。</string>
+    <string name="lesson_empty">空线可以放任何珠子：用它来往下挖。</string>
+    <string name="lesson_undo">完成的项链不能再动。拿不准？撤销是免费的。</string>
+    <string name="lesson_lengths">线有长有短：项链需要一根够长的线。</string>
+    <string name="lesson_hidden">灰色珠子是隐藏的：到了最外端才会现出真身。</string>
+    <string name="lesson_clasps">带扣的线，要等对应符号的项链完成才会打开。</string>
+    <string name="hint_close">放下这颗%1$s珠子：它的项链就完成了。</string>
+    <string name="hint_unlock">完成%1$s项链：会有一个扣打开。</string>
+    <string name="hint_stack">把这颗%1$s珠子放到它的姐妹上。</string>
+    <string name="hint_park">把这颗%1$s珠子挪开：它挡住了下面的珠子。</string>
+    <string name="hint_park_under">把这颗%1$s珠子挪开：它下面藏着一颗%2$s珠子。</string>
+    <string name="hint_none">这里没什么可建议的：你来决定。</string>
+    <string name="dead_end">从这里已经无法完成所有项链了。撤销一步吧！</string>
+    <string name="refused_empty">这根线是空的：没有可拿的。</string>
+    <string name="refused_closed">这条项链已完成：不能再动了。</string>
+    <string name="refused_locked">这根线被扣锁住了：先完成%1$s项链。</string>
+    <string name="refused_full">这根线满了。</string>
+    <string name="refused_mismatch">珠子只能放在同类上，或放到空线上。</string>
+    <string name="upcoming">第 %1$d 关：%2$s</string>
+    <string name="feature_lengths">长短不一的线</string>
+    <string name="feature_hidden">隐藏的珠子</string>
+    <string name="feature_clasps">带扣的线</string>
+
+    <!-- Pause -->
+    <string name="pause_title">暂停</string>
+    <string name="pause_saved">你的进度已保存，一步不落。</string>
+    <string name="pause_resume">继续</string>
+    <string name="pause_restart">重新开始</string>
+    <string name="pause_home">主页</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">穿得漂亮！</string>
+    <string name="win_title_1">完美项链！</string>
+    <string name="win_title_2">好一件首饰！</string>
+    <string name="win_title_3">闪闪发光！</string>
+    <string name="win_title_4">心灵手巧！</string>
+    <string name="win_title_5">干得好！</string>
+    <string name="win_title_6">全都归位！</string>
+    <string name="win_title_7">太美了！</string>
+    <plurals name="win_praise_3">
+        <item quantity="other">只用 %1$d 步，没靠帮助也没撤销：完美。</item>
+    </plurals>
+    <plurals name="win_praise_2">
+        <item quantity="other">只用 %1$d 步，一个提示都没用：漂亮。</item>
+    </plurals>
+    <plurals name="win_praise_1">
+        <item quantity="other">所有项链都完成了，用了 %1$d 步，还得了点小帮助。</item>
+    </plurals>
+    <string name="win_chest_open">宝箱打开了！“%1$s”项链收进了你的首饰盒。</string>
+    <string name="win_unlock">下一关：%1$s。</string>
+    <string name="win_continue">继续</string>
+
+    <!-- Échec -->
+    <string name="lost_stuck_title">无路可走！</string>
+    <string name="lost_stuck_text">最外端的珠子都无处可去：完成的项链不能再动。</string>
+    <string name="lost_dead_title">死胡同！</string>
+    <string name="lost_dead_text">珠子还能动，但从这里已经无法完成所有项链了。</string>
+    <string name="lost_undo">撤销上一步</string>
+    <string name="lost_restart">重新开始</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">设置</string>
+    <string name="settings_music">音乐</string>
+    <string name="settings_sfx">音效</string>
+    <string name="settings_haptics">振动</string>
+    <string name="how_title">玩法</string>
+    <string name="how_1">点一根线：最外端的珠子被拿起。再点另一根线：珠子落到那里。</string>
+    <string name="how_2">珠子只能放在同类珠子上（同颜色、同形状），或放到空线上。</string>
+    <string name="how_3">一根线集齐某一类的全部珠子，就成了一条完成的项链：它的扣会合上。</string>
+    <string name="how_4">撤销、提示和重新开始都免费且不限次数。</string>
+    <string name="settings_fair">这里没有强制广告，没有体力，不用等待，不用账号。全部可离线游玩。</string>
+    <string name="settings_reset">清除我的进度</string>
+    <string name="settings_reset_confirm">再点一次即清除全部</string>
+    <string name="settings_version">版本 %1$s</string>
+
+    <!-- Écrin -->
+    <string name="album_title">我的首饰盒</string>
+    <string name="album_progress">%1$d / %2$d 关</string>
+    <string name="album_locked">第 %1$d 关开放</string>
+    <string name="album_stamp_done">已获得项链</string>
+    <string name="album_stamp_todo">待赢取的项链</string>
+    <plurals name="album_best_streak">
+        <item quantity="other">最佳连续：%1$d 天</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="other">另外还在作坊之外赢了 %1$d 关。</item>
+    </plurals>
+    <string name="settings_language">语言</string>
+    <string name="language_device">手机语言</string>
+</resources>

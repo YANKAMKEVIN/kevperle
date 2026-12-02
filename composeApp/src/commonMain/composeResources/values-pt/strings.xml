@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Voltar</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">Retomar o nível %1$d</string>
+    <string name="home_daily_locked">Colar do dia a partir do nível %1$d</string>
+    <string name="home_daily_done">Colar do dia concluído</string>
+    <string name="home_daily_pitch">Um colar por dia, o mesmo para todos</string>
+    <plurals name="stars">
+        <item quantity="one">%1$d estrela</item>
+        <item quantity="other">%1$d estrelas</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="one">Baú em %1$d nível</item>
+        <item quantity="other">Baú em %1$d níveis</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">%1$d dia seguido</item>
+        <item quantity="other">%1$d dias seguidos</item>
+    </plurals>
+
+    <!-- Mondes de la campagne -->
+    <string name="stage_0">A oficina da Awa</string>
+    <string name="stage_1">O mercado</string>
+    <string name="stage_2">A beira do rio</string>
+    <string name="stage_3">O pátio das tias</string>
+    <string name="stage_4">O casamento</string>
+    <string name="stage_5">A grande festa</string>
+
+    <!-- Perles : une couleur et une forme -->
+    <string name="kind_corail">coral</string>
+    <string name="kind_indigo">índigo</string>
+    <string name="kind_safran">açafrão</string>
+    <string name="kind_menthe">menta</string>
+    <string name="kind_prune">ameixa</string>
+    <string name="kind_ciel">céu</string>
+    <string name="kind_terre">terra</string>
+    <string name="shape_rond">circular</string>
+    <string name="shape_losange">em losango</string>
+    <string name="shape_carre">em quadrado</string>
+    <string name="shape_triangle">triangular</string>
+    <string name="shape_goutte">em gota</string>
+    <string name="shape_hexagone">hexagonal</string>
+    <string name="shape_fleur">em flor</string>
+    <string name="bead_named">%1$s %2$s</string>
+    <string name="bead_hidden">conta escondida</string>
+
+    <!-- Partie -->
+    <string name="game_level">Nível %1$d</string>
+    <string name="game_daily">Colar do dia</string>
+    <string name="game_hard">Nível difícil</string>
+    <string name="game_beyond">Para lá da oficina</string>
+    <string name="game_pause">Pausa</string>
+    <string name="game_necklaces_short">colares</string>
+    <string name="game_necklaces">Colares concluídos: %1$d de %2$d</string>
+    <string name="strand_label">Fio %1$d, %2$d contas de %3$d</string>
+    <string name="strand_top">na ponta: %1$s</string>
+    <string name="strand_closed">colar concluído</string>
+    <string name="strand_locked">preso pelo fecho %1$s</string>
+    <string name="strand_selected">conta levantada</string>
+    <string name="strand_target">pode receber a conta</string>
+    <string name="strand_advised">recomendado</string>
+    <string name="tool_undo">Desfazer</string>
+    <string name="tool_hint">Dica</string>
+    <string name="tool_restart">Jogar de novo</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">Toca num fio para levantar a sua conta e depois noutro para a pousar lá.</string>
+    <string name="lesson_match">Uma conta pousa sobre as do seu tipo: mesma cor, mesma forma.</string>
+    <string name="lesson_empty">Um fio vazio aceita qualquer conta: usa-o para ir desenterrando.</string>
+    <string name="lesson_undo">Um colar concluído já não se mexe. Na dúvida? Desfazer é grátis.</string>
+    <string name="lesson_lengths">Os fios têm comprimentos diferentes: um colar precisa de um fio comprido o suficiente.</string>
+    <string name="lesson_hidden">As contas cinzentas estão escondidas: revelam-se ao chegar à ponta.</string>
+    <string name="lesson_clasps">Um fio com fecho abre-se quando o colar do seu símbolo fica concluído.</string>
+    <string name="hint_close">Pousa esta conta %1$s: o colar dela fica concluído.</string>
+    <string name="hint_unlock">Conclui o colar %1$s: vai abrir-se um fecho.</string>
+    <string name="hint_stack">Pousa esta conta %1$s sobre as irmãs.</string>
+    <string name="hint_park">Põe esta conta %1$s de lado: está a bloquear as de baixo.</string>
+    <string name="hint_park_under">Põe esta conta %1$s de lado: está a esconder uma conta %2$s.</string>
+    <string name="hint_none">Nada a sugerir aqui: a escolha é tua.</string>
+    <string name="dead_end">Já não há maneira de concluir todos os colares a partir daqui. Desfaz uma jogada!</string>
+    <string name="refused_empty">Este fio está vazio: não há nada para tirar.</string>
+    <string name="refused_closed">Este colar está concluído: já não se mexe.</string>
+    <string name="refused_locked">Fio preso por um fecho: conclui primeiro o colar %1$s.</string>
+    <string name="refused_full">Este fio está cheio.</string>
+    <string name="refused_mismatch">Uma conta vai sobre as do seu tipo, ou num fio vazio.</string>
+    <string name="upcoming">Nível %1$d: %2$s</string>
+    <string name="feature_lengths">fios de comprimentos diferentes</string>
+    <string name="feature_hidden">contas escondidas</string>
+    <string name="feature_clasps">fios com fecho</string>
+
+    <!-- Pause -->
+    <string name="pause_title">Pausa</string>
+    <string name="pause_saved">A tua partida está guardada, jogada a jogada.</string>
+    <string name="pause_resume">Retomar</string>
+    <string name="pause_restart">Recomeçar</string>
+    <string name="pause_home">Início</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">Bem enfiado!</string>
+    <string name="win_title_1">Colar perfeito!</string>
+    <string name="win_title_2">Que joia!</string>
+    <string name="win_title_3">Que brilho!</string>
+    <string name="win_title_4">Mãos de fada!</string>
+    <string name="win_title_5">Belo trabalho!</string>
+    <string name="win_title_6">Tudo arrumado!</string>
+    <string name="win_title_7">Magnífico!</string>
+    <plurals name="win_praise_3">
+        <item quantity="one">Em %1$d jogada, sem ajuda nem desfazer: perfeito.</item>
+        <item quantity="other">Em %1$d jogadas, sem ajuda nem desfazer: perfeito.</item>
+    </plurals>
+    <plurals name="win_praise_2">
+        <item quantity="one">Em %1$d jogada, sem uma única dica: bem jogado.</item>
+        <item quantity="other">Em %1$d jogadas, sem uma única dica: bem jogado.</item>
+    </plurals>
+    <plurals name="win_praise_1">
+        <item quantity="one">Todos os colares concluídos, em %1$d jogada e com uma ajudinha.</item>
+        <item quantity="other">Todos os colares concluídos, em %1$d jogadas e com uma ajudinha.</item>
+    </plurals>
+    <string name="win_chest_open">Baú aberto! O colar «%1$s» junta-se ao teu porta-joias.</string>
+    <string name="win_unlock">No próximo nível: %1$s.</string>
+    <string name="win_continue">Continuar</string>
+
+    <!-- Échec -->
+    <string name="lost_stuck_title">Nem mais uma jogada!</string>
+    <string name="lost_stuck_text">Nenhuma conta da ponta pode ir para lado nenhum: um colar concluído já não se mexe.</string>
+    <string name="lost_dead_title">Beco sem saída!</string>
+    <string name="lost_dead_text">As contas ainda mexem, mas já não há maneira de concluir todos os colares a partir daqui.</string>
+    <string name="lost_undo">Desfazer a última jogada</string>
+    <string name="lost_restart">Recomeçar</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Definições</string>
+    <string name="settings_music">Música</string>
+    <string name="settings_sfx">Efeitos sonoros</string>
+    <string name="settings_haptics">Vibração</string>
+    <string name="how_title">Como jogar</string>
+    <string name="how_1">Toca num fio: a conta da ponta levanta-se. Toca noutro fio: pousa lá.</string>
+    <string name="how_2">Uma conta pousa sobre outra do seu tipo (mesma cor, mesma forma) ou num fio vazio.</string>
+    <string name="how_3">Um fio que junta todas as contas de um tipo torna-se um colar concluído: o fecho fecha-se.</string>
+    <string name="how_4">Desfazer, as dicas e recomeçar são grátis e sem limite.</string>
+    <string name="settings_fair">Aqui não há publicidade forçada, nem vidas, nem esperas, nem conta. Tudo se joga sem ligação.</string>
+    <string name="settings_reset">Apagar o meu progresso</string>
+    <string name="settings_reset_confirm">Toca outra vez para apagar tudo</string>
+    <string name="settings_version">Versão %1$s</string>
+
+    <!-- Écrin -->
+    <string name="album_title">O meu porta-joias</string>
+    <string name="album_progress">%1$d / %2$d níveis</string>
+    <string name="album_locked">Abre no nível %1$d</string>
+    <string name="album_stamp_done">Colar conquistado</string>
+    <string name="album_stamp_todo">Colar por ganhar</string>
+    <plurals name="album_best_streak">
+        <item quantity="one">melhor série: %1$d dia</item>
+        <item quantity="other">melhor série: %1$d dias</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="one">E %1$d nível ganho para lá da oficina.</item>
+        <item quantity="other">E %1$d níveis ganhos para lá da oficina.</item>
+    </plurals>
+    <string name="settings_language">Idioma</string>
+    <string name="language_device">Idioma do telefone</string>
+</resources>

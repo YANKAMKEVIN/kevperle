@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Назад</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">Продолжить уровень %1$d</string>
+    <string name="home_daily_locked">Ожерелье дня — с уровня %1$d</string>
+    <string name="home_daily_done">Ожерелье дня собрано</string>
+    <string name="home_daily_pitch">Одно ожерелье в день, общее для всех</string>
+    <plurals name="stars">
+        <item quantity="one">%1$d звезда</item>
+        <item quantity="few">%1$d звезды</item>
+        <item quantity="many">%1$d звёзд</item>
+        <item quantity="other">%1$d звезды</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="one">Сундук через %1$d уровень</item>
+        <item quantity="few">Сундук через %1$d уровня</item>
+        <item quantity="many">Сундук через %1$d уровней</item>
+        <item quantity="other">Сундук через %1$d уровня</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">%1$d день подряд</item>
+        <item quantity="few">%1$d дня подряд</item>
+        <item quantity="many">%1$d дней подряд</item>
+        <item quantity="other">%1$d дня подряд</item>
+    </plurals>
+
+    <!-- Mondes de la campagne -->
+    <string name="stage_0">Мастерская Авы</string>
+    <string name="stage_1">Рынок</string>
+    <string name="stage_2">Берег реки</string>
+    <string name="stage_3">Двор тётушек</string>
+    <string name="stage_4">Свадьба</string>
+    <string name="stage_5">Большой праздник</string>
+
+    <!-- Perles : une couleur et une forme -->
+    <string name="kind_corail">коралл</string>
+    <string name="kind_indigo">индиго</string>
+    <string name="kind_safran">шафран</string>
+    <string name="kind_menthe">мята</string>
+    <string name="kind_prune">слива</string>
+    <string name="kind_ciel">небо</string>
+    <string name="kind_terre">земля</string>
+    <string name="shape_rond">шар</string>
+    <string name="shape_losange">ромб</string>
+    <string name="shape_carre">квадрат</string>
+    <string name="shape_triangle">треугольник</string>
+    <string name="shape_goutte">капля</string>
+    <string name="shape_hexagone">шестигранник</string>
+    <string name="shape_fleur">цветок</string>
+    <string name="bead_named">«%1$s, %2$s»</string>
+    <string name="bead_hidden">скрытая бусина</string>
+
+    <!-- Partie -->
+    <string name="game_level">Уровень %1$d</string>
+    <string name="game_daily">Ожерелье дня</string>
+    <string name="game_hard">Сложный уровень</string>
+    <string name="game_beyond">За стенами мастерской</string>
+    <string name="game_pause">Пауза</string>
+    <string name="game_necklaces_short">ожерелья</string>
+    <string name="game_necklaces">Собрано ожерелий: %1$d из %2$d</string>
+    <string name="strand_label">Нить %1$d, бусин: %2$d из %3$d</string>
+    <string name="strand_top">на конце: %1$s</string>
+    <string name="strand_closed">ожерелье собрано</string>
+    <string name="strand_locked">заперта застёжкой %1$s</string>
+    <string name="strand_selected">бусина поднята</string>
+    <string name="strand_target">может принять бусину</string>
+    <string name="strand_advised">совет</string>
+    <string name="tool_undo">Отменить</string>
+    <string name="tool_hint">Подсказка</string>
+    <string name="tool_restart">Заново</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">Коснись нити, чтобы поднять её бусину, затем другой — чтобы положить туда.</string>
+    <string name="lesson_match">Бусина ложится на свой вид: тот же цвет, та же форма.</string>
+    <string name="lesson_empty">Пустая нить принимает любую бусину: с её помощью можно копать глубже.</string>
+    <string name="lesson_undo">Собранное ожерелье больше не двигается. Сомневаешься? Отмена бесплатна.</string>
+    <string name="lesson_lengths">Нити разной длины: ожерелью нужна достаточно длинная нить.</string>
+    <string name="lesson_hidden">Серые бусины скрыты: они открываются, когда оказываются на конце.</string>
+    <string name="lesson_clasps">Нить с застёжкой открывается, когда собрано ожерелье с её символом.</string>
+    <string name="hint_close">Положи бусину %1$s: её ожерелье будет собрано.</string>
+    <string name="hint_unlock">Собери ожерелье %1$s: откроется застёжка.</string>
+    <string name="hint_stack">Положи бусину %1$s к её сёстрам.</string>
+    <string name="hint_park">Отложи бусину %1$s в сторону: она мешает тем, что под ней.</string>
+    <string name="hint_park_under">Отложи бусину %1$s в сторону: под ней прячется бусина %2$s.</string>
+    <string name="hint_none">Тут нечего подсказать: выбирай сам.</string>
+    <string name="dead_end">Отсюда уже не собрать все ожерелья. Отмени ход!</string>
+    <string name="refused_empty">Эта нить пуста: брать нечего.</string>
+    <string name="refused_closed">Это ожерелье собрано: его больше не трогают.</string>
+    <string name="refused_locked">Нить заперта застёжкой: сначала собери ожерелье %1$s.</string>
+    <string name="refused_full">Эта нить заполнена.</string>
+    <string name="refused_mismatch">Бусина ложится на свой вид или на пустую нить.</string>
+    <string name="upcoming">Уровень %1$d: %2$s</string>
+    <string name="feature_lengths">нити разной длины</string>
+    <string name="feature_hidden">скрытые бусины</string>
+    <string name="feature_clasps">нити с застёжками</string>
+
+    <!-- Pause -->
+    <string name="pause_title">Пауза</string>
+    <string name="pause_saved">Твоя партия сохранена, ход за ходом.</string>
+    <string name="pause_resume">Продолжить</string>
+    <string name="pause_restart">Начать заново</string>
+    <string name="pause_home">Главная</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">Ловко нанизано!</string>
+    <string name="win_title_1">Идеальное ожерелье!</string>
+    <string name="win_title_2">Вот это украшение!</string>
+    <string name="win_title_3">Как сияет!</string>
+    <string name="win_title_4">Золотые руки!</string>
+    <string name="win_title_5">Чудесная работа!</string>
+    <string name="win_title_6">Всё разложено!</string>
+    <string name="win_title_7">Великолепно!</string>
+    <plurals name="win_praise_3">
+        <item quantity="one">За %1$d ход, без помощи и отмен: идеально.</item>
+        <item quantity="few">За %1$d хода, без помощи и отмен: идеально.</item>
+        <item quantity="many">За %1$d ходов, без помощи и отмен: идеально.</item>
+        <item quantity="other">За %1$d хода, без помощи и отмен: идеально.</item>
+    </plurals>
+    <plurals name="win_praise_2">
+        <item quantity="one">За %1$d ход, без единой подсказки: отличная игра.</item>
+        <item quantity="few">За %1$d хода, без единой подсказки: отличная игра.</item>
+        <item quantity="many">За %1$d ходов, без единой подсказки: отличная игра.</item>
+        <item quantity="other">За %1$d хода, без единой подсказки: отличная игра.</item>
+    </plurals>
+    <plurals name="win_praise_1">
+        <item quantity="one">Все ожерелья собраны за %1$d ход и с небольшой помощью.</item>
+        <item quantity="few">Все ожерелья собраны за %1$d хода и с небольшой помощью.</item>
+        <item quantity="many">Все ожерелья собраны за %1$d ходов и с небольшой помощью.</item>
+        <item quantity="other">Все ожерелья собраны за %1$d хода и с небольшой помощью.</item>
+    </plurals>
+    <string name="win_chest_open">Сундук открыт! Ожерелье «%1$s» отправляется в твою шкатулку.</string>
+    <string name="win_unlock">На следующем уровне: %1$s.</string>
+    <string name="win_continue">Дальше</string>
+
+    <!-- Échec -->
+    <string name="lost_stuck_title">Ходов больше нет!</string>
+    <string name="lost_stuck_text">Ни одной бусине с конца некуда пойти: собранное ожерелье больше не двигается.</string>
+    <string name="lost_dead_title">Тупик!</string>
+    <string name="lost_dead_text">Бусины ещё двигаются, но отсюда уже не собрать все ожерелья.</string>
+    <string name="lost_undo">Отменить последний ход</string>
+    <string name="lost_restart">Начать заново</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_music">Музыка</string>
+    <string name="settings_sfx">Звуки</string>
+    <string name="settings_haptics">Вибрация</string>
+    <string name="how_title">Как играть</string>
+    <string name="how_1">Коснись нити — её крайняя бусина поднимется. Коснись другой нити — она ляжет туда.</string>
+    <string name="how_2">Бусина ложится на бусину своего вида (тот же цвет, та же форма) или на пустую нить.</string>
+    <string name="how_3">Нить, на которой собраны все бусины одного вида, становится готовым ожерельем: её застёжка закрывается.</string>
+    <string name="how_4">Отмена, подсказка и перезапуск бесплатны и без ограничений.</string>
+    <string name="settings_fair">Здесь нет навязанной рекламы, жизней, ожидания и аккаунта. Всё работает без интернета.</string>
+    <string name="settings_reset">Стереть мой прогресс</string>
+    <string name="settings_reset_confirm">Нажми ещё раз, чтобы всё стереть</string>
+    <string name="settings_version">Версия %1$s</string>
+
+    <!-- Écrin -->
+    <string name="album_title">Моя шкатулка</string>
+    <string name="album_progress">%1$d / %2$d уровней</string>
+    <string name="album_locked">Откроется на уровне %1$d</string>
+    <string name="album_stamp_done">Ожерелье получено</string>
+    <string name="album_stamp_todo">Ожерелье ещё не получено</string>
+    <plurals name="album_best_streak">
+        <item quantity="one">лучшая серия: %1$d день</item>
+        <item quantity="few">лучшая серия: %1$d дня</item>
+        <item quantity="many">лучшая серия: %1$d дней</item>
+        <item quantity="other">лучшая серия: %1$d дня</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="one">И ещё %1$d уровень пройден за стенами мастерской.</item>
+        <item quantity="few">И ещё %1$d уровня пройдено за стенами мастерской.</item>
+        <item quantity="many">И ещё %1$d уровней пройдено за стенами мастерской.</item>
+        <item quantity="other">И ещё %1$d уровня пройдено за стенами мастерской.</item>
+    </plurals>
+    <string name="settings_language">Язык</string>
+    <string name="language_device">Язык телефона</string>
+</resources>

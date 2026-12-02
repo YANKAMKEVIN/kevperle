@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Back</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">Resume level %1$d</string>
+    <string name="home_daily_locked">Necklace of the day from level %1$d</string>
+    <string name="home_daily_done">Necklace of the day finished</string>
+    <string name="home_daily_pitch">One necklace a day, the same for everyone</string>
+    <plurals name="stars">
+        <item quantity="one">%1$d star</item>
+        <item quantity="other">%1$d stars</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="one">Chest in %1$d level</item>
+        <item quantity="other">Chest in %1$d levels</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">%1$d day in a row</item>
+        <item quantity="other">%1$d days in a row</item>
+    </plurals>
+
+    <!-- Mondes de la campagne -->
+    <string name="stage_0">Awa’s Workshop</string>
+    <string name="stage_1">The Market</string>
+    <string name="stage_2">The Riverside</string>
+    <string name="stage_3">The Aunties’ Courtyard</string>
+    <string name="stage_4">The Wedding</string>
+    <string name="stage_5">The Grand Celebration</string>
+
+    <!-- Perles : une couleur et une forme -->
+    <string name="kind_corail">coral</string>
+    <string name="kind_indigo">indigo</string>
+    <string name="kind_safran">saffron</string>
+    <string name="kind_menthe">mint</string>
+    <string name="kind_prune">plum</string>
+    <string name="kind_ciel">sky-blue</string>
+    <string name="kind_terre">earth</string>
+    <string name="shape_rond">round</string>
+    <string name="shape_losange">diamond</string>
+    <string name="shape_carre">square</string>
+    <string name="shape_triangle">triangle</string>
+    <string name="shape_goutte">teardrop</string>
+    <string name="shape_hexagone">six-sided</string>
+    <string name="shape_fleur">flower</string>
+    <string name="bead_named">%2$s %1$s</string>
+    <string name="bead_hidden">hidden bead</string>
+
+    <!-- Partie -->
+    <string name="game_level">Level %1$d</string>
+    <string name="game_daily">Necklace of the day</string>
+    <string name="game_hard">Tough level</string>
+    <string name="game_beyond">Beyond the workshop</string>
+    <string name="game_pause">Pause</string>
+    <string name="game_necklaces_short">necklaces</string>
+    <string name="game_necklaces">Necklaces finished: %1$d of %2$d</string>
+    <string name="strand_label">Strand %1$d, %2$d beads out of %3$d</string>
+    <string name="strand_top">at the end: %1$s</string>
+    <string name="strand_closed">necklace finished</string>
+    <string name="strand_locked">held by the %1$s clasp</string>
+    <string name="strand_selected">bead lifted</string>
+    <string name="strand_target">can take the bead</string>
+    <string name="strand_advised">suggested</string>
+    <string name="tool_undo">Undo</string>
+    <string name="tool_hint">Hint</string>
+    <string name="tool_restart">Replay</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">Tap a strand to lift its bead, then another to put it there.</string>
+    <string name="lesson_match">A bead goes on its own kind: same colour, same shape.</string>
+    <string name="lesson_empty">An empty strand takes any bead: use it to dig deeper.</string>
+    <string name="lesson_undo">A finished necklace stays put. Not sure? Undo is free.</string>
+    <string name="lesson_lengths">Strands come in different lengths: a necklace needs a strand long enough.</string>
+    <string name="lesson_hidden">Grey beads are hidden: they show themselves when they reach the end.</string>
+    <string name="lesson_clasps">A strand with a clasp opens when the necklace of its symbol is finished.</string>
+    <string name="hint_close">Put this %1$s bead here: its necklace will be finished.</string>
+    <string name="hint_unlock">Finish the %1$s necklace: a clasp will open.</string>
+    <string name="hint_stack">Put this %1$s bead on top of its sisters.</string>
+    <string name="hint_park">Move this %1$s bead aside: it’s blocking the ones underneath.</string>
+    <string name="hint_park_under">Move this %1$s bead aside: it’s hiding a %2$s bead.</string>
+    <string name="hint_none">Nothing to suggest here: your call.</string>
+    <string name="dead_end">There’s no way to finish every necklace from here. Undo a move!</string>
+    <string name="refused_empty">This strand is empty: nothing to take.</string>
+    <string name="refused_closed">This necklace is finished: hands off.</string>
+    <string name="refused_locked">Strand held by a clasp: finish the %1$s necklace first.</string>
+    <string name="refused_full">This strand is full.</string>
+    <string name="refused_mismatch">A bead goes on its own kind, or on an empty strand.</string>
+    <string name="upcoming">Level %1$d: %2$s</string>
+    <string name="feature_lengths">strands of different lengths</string>
+    <string name="feature_hidden">hidden beads</string>
+    <string name="feature_clasps">strands with clasps</string>
+
+    <!-- Pause -->
+    <string name="pause_title">Pause</string>
+    <string name="pause_saved">Your game is saved, move by move.</string>
+    <string name="pause_resume">Resume</string>
+    <string name="pause_restart">Start over</string>
+    <string name="pause_home">Home</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">Nicely strung!</string>
+    <string name="win_title_1">Perfect necklace!</string>
+    <string name="win_title_2">What a jewel!</string>
+    <string name="win_title_3">How it sparkles!</string>
+    <string name="win_title_4">Magic fingers!</string>
+    <string name="win_title_5">Lovely work!</string>
+    <string name="win_title_6">All sorted!</string>
+    <string name="win_title_7">Gorgeous!</string>
+    <plurals name="win_praise_3">
+        <item quantity="one">In %1$d move, with no help and no undo: perfect.</item>
+        <item quantity="other">In %1$d moves, with no help and no undo: perfect.</item>
+    </plurals>
+    <plurals name="win_praise_2">
+        <item quantity="one">In %1$d move, without a single hint: well played.</item>
+        <item quantity="other">In %1$d moves, without a single hint: well played.</item>
+    </plurals>
+    <plurals name="win_praise_1">
+        <item quantity="one">Every necklace is finished, in %1$d move and with a little help.</item>
+        <item quantity="other">Every necklace is finished, in %1$d moves and with a little help.</item>
+    </plurals>
+    <string name="win_chest_open">Chest opened! The “%1$s” necklace joins your jewel box.</string>
+    <string name="win_unlock">Next level: %1$s.</string>
+    <string name="win_continue">Continue</string>
+
+    <!-- Échec -->
+    <string name="lost_stuck_title">No moves left!</string>
+    <string name="lost_stuck_text">None of the end beads can go anywhere: a finished necklace stays put.</string>
+    <string name="lost_dead_title">Dead end!</string>
+    <string name="lost_dead_text">The beads can still move, but there’s no way to finish every necklace from here.</string>
+    <string name="lost_undo">Undo the last move</string>
+    <string name="lost_restart">Start over</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_music">Music</string>
+    <string name="settings_sfx">Sound effects</string>
+    <string name="settings_haptics">Vibration</string>
+    <string name="how_title">How to play</string>
+    <string name="how_1">Tap a strand: its end bead lifts up. Tap another strand: it lands there.</string>
+    <string name="how_2">A bead goes on a bead of its own kind (same colour, same shape) or on an empty strand.</string>
+    <string name="how_3">A strand holding every bead of one kind becomes a finished necklace: its clasp closes.</string>
+    <string name="how_4">Undo, hints and restarting are free and unlimited.</string>
+    <string name="settings_fair">No forced ads here, no lives, no waiting, no account. Everything plays offline.</string>
+    <string name="settings_reset">Erase my progress</string>
+    <string name="settings_reset_confirm">Tap again to erase everything</string>
+    <string name="settings_version">Version %1$s</string>
+
+    <!-- Écrin -->
+    <string name="album_title">My Jewel Box</string>
+    <string name="album_progress">%1$d / %2$d levels</string>
+    <string name="album_locked">Opens at level %1$d</string>
+    <string name="album_stamp_done">Necklace earned</string>
+    <string name="album_stamp_todo">Necklace to win</string>
+    <plurals name="album_best_streak">
+        <item quantity="one">best streak: %1$d day</item>
+        <item quantity="other">best streak: %1$d days</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="one">And %1$d level won beyond the workshop.</item>
+        <item quantity="other">And %1$d levels won beyond the workshop.</item>
+    </plurals>
+    <string name="settings_language">Language</string>
+    <string name="language_device">Phone language</string>
+</resources>

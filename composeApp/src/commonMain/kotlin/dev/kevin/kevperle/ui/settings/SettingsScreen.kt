@@ -34,8 +34,10 @@ import dev.kevin.kevperle.resources.how_2
 import dev.kevin.kevperle.resources.how_3
 import dev.kevin.kevperle.resources.how_4
 import dev.kevin.kevperle.resources.how_title
+import dev.kevin.kevperle.resources.language_device
 import dev.kevin.kevperle.resources.settings_fair
 import dev.kevin.kevperle.resources.settings_haptics
+import dev.kevin.kevperle.resources.settings_language
 import dev.kevin.kevperle.resources.settings_music
 import dev.kevin.kevperle.resources.settings_reset
 import dev.kevin.kevperle.resources.settings_reset_confirm
@@ -48,6 +50,7 @@ import dev.kevin.kevperle.ui.components.Panel
 import dev.kevin.kevperle.ui.theme.PerleColors
 import dev.kevin.kevperle.ui.theme.PerleTheme
 import dev.kevin.kevperle.ui.theme.Spacing
+import dev.kevin.kit.ui.i18n.LanguageChoices
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -86,6 +89,14 @@ fun SettingsScreenContent(
                         colors = SwitchDefaults.colors(checkedTrackColor = PerleColors.Action, checkedThumbColor = PerleColors.White),
                     )
                 }
+            }
+            Panel(Modifier.fillMaxWidth()) {
+                Text(
+                    stringResource(Res.string.settings_language),
+                    style = PerleTheme.type.heading,
+                    modifier = Modifier.semantics { heading() },
+                )
+                LanguageChoices(stringResource(Res.string.language_device), PerleTheme.type.bodyStrong, PerleColors.Action)
             }
             Panel(Modifier.fillMaxWidth()) {
                 Text(stringResource(Res.string.how_title), style = PerleTheme.type.heading, modifier = Modifier.semantics { heading() })

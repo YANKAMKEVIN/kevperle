@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">واپس</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">لیول %1$d دوبارہ شروع کریں</string>
+    <string name="home_daily_locked">آج کا ہار لیول %1$d سے</string>
+    <string name="home_daily_done">آج کا ہار مکمل</string>
+    <string name="home_daily_pitch">روز ایک ہار، سب کے لیے ایک جیسا</string>
+    <plurals name="stars">
+        <item quantity="one">%1$d ستارہ</item>
+        <item quantity="other">%1$d ستارے</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="one">%1$d لیول بعد صندوق</item>
+        <item quantity="other">%1$d لیول بعد صندوق</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">لگاتار %1$d دن</item>
+        <item quantity="other">لگاتار %1$d دن</item>
+    </plurals>
+
+    <!-- Mondes de la campagne -->
+    <string name="stage_0">آوا کی کارگاہ</string>
+    <string name="stage_1">بازار</string>
+    <string name="stage_2">دریا کا کنارا</string>
+    <string name="stage_3">خالاؤں کا آنگن</string>
+    <string name="stage_4">شادی</string>
+    <string name="stage_5">بڑا جشن</string>
+
+    <!-- Perles : une couleur et une forme -->
+    <string name="kind_corail">مونگیا</string>
+    <string name="kind_indigo">نیلگوں</string>
+    <string name="kind_safran">زعفرانی</string>
+    <string name="kind_menthe">پودینہ رنگ</string>
+    <string name="kind_prune">جامنی</string>
+    <string name="kind_ciel">آسمانی</string>
+    <string name="kind_terre">خاکی</string>
+    <string name="shape_rond">گول</string>
+    <string name="shape_losange">ہیرا نما</string>
+    <string name="shape_carre">چوکور</string>
+    <string name="shape_triangle">تکونی</string>
+    <string name="shape_goutte">قطرہ نما</string>
+    <string name="shape_hexagone">مسدس</string>
+    <string name="shape_fleur">پھول نما</string>
+    <string name="bead_named">%1$s %2$s</string>
+    <string name="bead_hidden">چھپا ہوا موتی</string>
+
+    <!-- Partie -->
+    <string name="game_level">لیول %1$d</string>
+    <string name="game_daily">آج کا ہار</string>
+    <string name="game_hard">مشکل لیول</string>
+    <string name="game_beyond">کارگاہ کے اُس پار</string>
+    <string name="game_pause">وقفہ</string>
+    <string name="game_necklaces_short">ہار</string>
+    <string name="game_necklaces">مکمل ہار: %2$d میں سے %1$d</string>
+    <string name="strand_label">دھاگا %1$d، %3$d میں سے %2$d موتی</string>
+    <string name="strand_top">سرے پر: %1$s</string>
+    <string name="strand_closed">ہار مکمل</string>
+    <string name="strand_locked">%1$s کنڈی سے بند</string>
+    <string name="strand_selected">موتی اٹھایا گیا</string>
+    <string name="strand_target">یہ موتی لے سکتا ہے</string>
+    <string name="strand_advised">تجویز کردہ</string>
+    <string name="tool_undo">واپس لیں</string>
+    <string name="tool_hint">اشارہ</string>
+    <string name="tool_restart">دوبارہ کھیلیں</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">کسی دھاگے کو چھو کر اس کا موتی اٹھائیں، پھر دوسرے کو چھو کر وہاں رکھیں۔</string>
+    <string name="lesson_match">موتی اپنی ہی قسم پر رکھا جاتا ہے: وہی رنگ، وہی شکل۔</string>
+    <string name="lesson_empty">خالی دھاگا کوئی بھی موتی لے لیتا ہے: نیچے تک پہنچنے کے لیے اسے استعمال کریں۔</string>
+    <string name="lesson_undo">مکمل ہار پھر نہیں ہلتا۔ شک ہے؟ واپس لینا مفت ہے۔</string>
+    <string name="lesson_lengths">دھاگوں کی لمبائی الگ الگ ہے: ہار کو کافی لمبا دھاگا چاہیے۔</string>
+    <string name="lesson_hidden">سلیٹی موتی چھپے ہوئے ہیں: سرے پر پہنچتے ہی دکھائی دیتے ہیں۔</string>
+    <string name="lesson_clasps">کنڈی والا دھاگا تب کھلتا ہے جب اس کے نشان والا ہار مکمل ہو جائے۔</string>
+    <string name="hint_close">یہ %1$s موتی رکھیں: اس کا ہار مکمل ہو جائے گا۔</string>
+    <string name="hint_unlock">%1$s ہار مکمل کریں: ایک کنڈی کھل جائے گی۔</string>
+    <string name="hint_stack">یہ %1$s موتی اس کی بہنوں پر رکھیں۔</string>
+    <string name="hint_park">یہ %1$s موتی ایک طرف رکھیں: یہ نیچے والوں کو روک رہا ہے۔</string>
+    <string name="hint_park_under">یہ %1$s موتی ایک طرف رکھیں: اس کے نیچے ایک %2$s موتی چھپا ہے۔</string>
+    <string name="hint_none">یہاں بتانے کو کچھ نہیں: آپ خود چنیں۔</string>
+    <string name="dead_end">یہاں سے سارے ہار مکمل کرنا اب ممکن نہیں۔ ایک چال واپس لیں!</string>
+    <string name="refused_empty">یہ دھاگا خالی ہے: اٹھانے کو کچھ نہیں۔</string>
+    <string name="refused_closed">یہ ہار مکمل ہو چکا ہے: اب اسے نہیں چھیڑتے۔</string>
+    <string name="refused_locked">دھاگا کنڈی سے بند ہے: پہلے %1$s ہار مکمل کریں۔</string>
+    <string name="refused_full">یہ دھاگا بھرا ہوا ہے۔</string>
+    <string name="refused_mismatch">موتی اپنی قسم پر یا خالی دھاگے پر ہی جاتا ہے۔</string>
+    <string name="upcoming">لیول %1$d: %2$s</string>
+    <string name="feature_lengths">الگ الگ لمبائی کے دھاگے</string>
+    <string name="feature_hidden">چھپے ہوئے موتی</string>
+    <string name="feature_clasps">کنڈی والے دھاگے</string>
+
+    <!-- Pause -->
+    <string name="pause_title">وقفہ</string>
+    <string name="pause_saved">آپ کا کھیل محفوظ ہے، چال بہ چال۔</string>
+    <string name="pause_resume">جاری رکھیں</string>
+    <string name="pause_restart">نئے سرے سے شروع کریں</string>
+    <string name="pause_home">ہوم</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">خوب پرویا!</string>
+    <string name="win_title_1">بے عیب ہار!</string>
+    <string name="win_title_2">کیا زیور ہے!</string>
+    <string name="win_title_3">کیسا چمک رہا ہے!</string>
+    <string name="win_title_4">جادوئی انگلیاں!</string>
+    <string name="win_title_5">خوبصورت کام!</string>
+    <string name="win_title_6">سب ترتیب میں!</string>
+    <string name="win_title_7">شاندار!</string>
+    <plurals name="win_praise_3">
+        <item quantity="one">%1$d چال میں، بغیر مدد اور بغیر واپسی: بے عیب۔</item>
+        <item quantity="other">%1$d چالوں میں، بغیر مدد اور بغیر واپسی: بے عیب۔</item>
+    </plurals>
+    <plurals name="win_praise_2">
+        <item quantity="one">%1$d چال میں، ایک بھی اشارے کے بغیر: بہت خوب۔</item>
+        <item quantity="other">%1$d چالوں میں، ایک بھی اشارے کے بغیر: بہت خوب۔</item>
+    </plurals>
+    <plurals name="win_praise_1">
+        <item quantity="one">سارے ہار مکمل، %1$d چال میں اور تھوڑی مدد کے ساتھ۔</item>
+        <item quantity="other">سارے ہار مکمل، %1$d چالوں میں اور تھوڑی مدد کے ساتھ۔</item>
+    </plurals>
+    <string name="win_chest_open">صندوق کھل گیا! ہار “%1$s” آپ کی زیورات کی ڈبیا میں شامل ہو گیا۔</string>
+    <string name="win_unlock">اگلے لیول میں: %1$s۔</string>
+    <string name="win_continue">آگے بڑھیں</string>
+
+    <!-- Échec -->
+    <string name="lost_stuck_title">کوئی چال نہیں بچی!</string>
+    <string name="lost_stuck_text">سرے کا کوئی بھی موتی کہیں نہیں جا سکتا: مکمل ہار پھر نہیں ہلتا۔</string>
+    <string name="lost_dead_title">بند گلی!</string>
+    <string name="lost_dead_text">موتی اب بھی ہل سکتے ہیں، مگر یہاں سے سارے ہار مکمل کرنا ممکن نہیں۔</string>
+    <string name="lost_undo">پچھلی چال واپس لیں</string>
+    <string name="lost_restart">دوبارہ شروع کریں</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">ترتیبات</string>
+    <string name="settings_music">موسیقی</string>
+    <string name="settings_sfx">صوتی اثرات</string>
+    <string name="settings_haptics">ارتعاش</string>
+    <string name="how_title">کیسے کھیلیں</string>
+    <string name="how_1">کسی دھاگے کو چھوئیں: سرے کا موتی اٹھ جاتا ہے۔ دوسرے دھاگے کو چھوئیں: موتی وہاں رکھ دیا جاتا ہے۔</string>
+    <string name="how_2">موتی اپنی قسم کے موتی پر (وہی رنگ، وہی شکل) یا خالی دھاگے پر رکھا جاتا ہے۔</string>
+    <string name="how_3">جس دھاگے پر کسی قسم کے سارے موتی آ جائیں، وہ مکمل ہار بن جاتا ہے: اس کی کنڈی بند ہو جاتی ہے۔</string>
+    <string name="how_4">واپس لینا، اشارہ اور دوبارہ شروع کرنا مفت اور لامحدود ہیں۔</string>
+    <string name="settings_fair">یہاں نہ زبردستی کے اشتہار، نہ زندگیاں، نہ انتظار، نہ اکاؤنٹ۔ سب کچھ آف لائن چلتا ہے۔</string>
+    <string name="settings_reset">میری پیش رفت مٹائیں</string>
+    <string name="settings_reset_confirm">سب مٹانے کے لیے دوبارہ چھوئیں</string>
+    <string name="settings_version">ورژن %1$s</string>
+
+    <!-- Écrin -->
+    <string name="album_title">میری زیورات کی ڈبیا</string>
+    <string name="album_progress">%1$d / %2$d لیول</string>
+    <string name="album_locked">لیول %1$d پر کھلے گا</string>
+    <string name="album_stamp_done">ہار مل گیا</string>
+    <string name="album_stamp_todo">ہار جیتنا ہے</string>
+    <plurals name="album_best_streak">
+        <item quantity="one">بہترین سلسلہ: %1$d دن</item>
+        <item quantity="other">بہترین سلسلہ: %1$d دن</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="one">اور کارگاہ کے اُس پار %1$d لیول جیتا۔</item>
+        <item quantity="other">اور کارگاہ کے اُس پار %1$d لیول جیتے۔</item>
+    </plurals>
+    <string name="settings_language">زبان</string>
+    <string name="language_device">فون کی زبان</string>
+</resources>
