@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">Atrás</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">Continuar el nivel %1$d</string>
+    <string name="home_daily_locked">Collar del día desde el nivel %1$d</string>
+    <string name="home_daily_done">Collar del día terminado</string>
+    <string name="home_daily_pitch">Un collar al día, el mismo para todos</string>
+    <plurals name="stars">
+        <item quantity="one">%1$d estrella</item>
+        <item quantity="other">%1$d estrellas</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="one">Cofre en %1$d nivel</item>
+        <item quantity="other">Cofre en %1$d niveles</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">%1$d día seguido</item>
+        <item quantity="other">%1$d días seguidos</item>
+    </plurals>
+
+    <!-- Mondes de la campagne -->
+    <string name="stage_0">El taller de Awa</string>
+    <string name="stage_1">El mercado</string>
+    <string name="stage_2">La orilla del río</string>
+    <string name="stage_3">El patio de las tías</string>
+    <string name="stage_4">La boda</string>
+    <string name="stage_5">La gran fiesta</string>
+
+    <!-- Perles : une couleur et une forme -->
+    <string name="kind_corail">coral</string>
+    <string name="kind_indigo">índigo</string>
+    <string name="kind_safran">azafrán</string>
+    <string name="kind_menthe">menta</string>
+    <string name="kind_prune">ciruela</string>
+    <string name="kind_ciel">cielo</string>
+    <string name="kind_terre">tierra</string>
+    <string name="shape_rond">circular</string>
+    <string name="shape_losange">en rombo</string>
+    <string name="shape_carre">en cuadrado</string>
+    <string name="shape_triangle">triangular</string>
+    <string name="shape_goutte">en gota</string>
+    <string name="shape_hexagone">hexagonal</string>
+    <string name="shape_fleur">en flor</string>
+    <string name="bead_named">%1$s %2$s</string>
+    <string name="bead_hidden">perla oculta</string>
+
+    <!-- Partie -->
+    <string name="game_level">Nivel %1$d</string>
+    <string name="game_daily">Collar del día</string>
+    <string name="game_hard">Nivel difícil</string>
+    <string name="game_beyond">Más allá del taller</string>
+    <string name="game_pause">Pausa</string>
+    <string name="game_necklaces_short">collares</string>
+    <string name="game_necklaces">Collares terminados: %1$d de %2$d</string>
+    <string name="strand_label">Hilo %1$d, %2$d perlas de %3$d</string>
+    <string name="strand_top">en la punta: %1$s</string>
+    <string name="strand_closed">collar terminado</string>
+    <string name="strand_locked">sujeto por el cierre %1$s</string>
+    <string name="strand_selected">perla levantada</string>
+    <string name="strand_target">puede recibir la perla</string>
+    <string name="strand_advised">recomendado</string>
+    <string name="tool_undo">Deshacer</string>
+    <string name="tool_hint">Pista</string>
+    <string name="tool_restart">Repetir</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">Toca un hilo para levantar su perla y luego otro para dejarla ahí.</string>
+    <string name="lesson_match">Una perla va sobre las de su tipo: mismo color, misma forma.</string>
+    <string name="lesson_empty">Un hilo vacío acepta cualquier perla: úsalo para ir despejando.</string>
+    <string name="lesson_undo">Un collar terminado ya no se mueve. ¿Dudas? Deshacer es gratis.</string>
+    <string name="lesson_lengths">Los hilos tienen distintas longitudes: un collar necesita un hilo bastante largo.</string>
+    <string name="lesson_hidden">Las perlas grises están ocultas: se descubren al llegar a la punta.</string>
+    <string name="lesson_clasps">Un hilo con cierre se abre cuando se termina el collar de su símbolo.</string>
+    <string name="hint_close">Pon esta perla %1$s: su collar quedará terminado.</string>
+    <string name="hint_unlock">Termina el collar %1$s: se abrirá un cierre.</string>
+    <string name="hint_stack">Pon esta perla %1$s sobre sus hermanas.</string>
+    <string name="hint_park">Aparta esta perla %1$s: bloquea las de debajo.</string>
+    <string name="hint_park_under">Aparta esta perla %1$s: esconde una perla %2$s.</string>
+    <string name="hint_none">Nada que sugerir aquí: tú decides.</string>
+    <string name="dead_end">Ya no hay forma de terminar todos los collares desde aquí. ¡Deshaz un movimiento!</string>
+    <string name="refused_empty">Este hilo está vacío: no hay nada que coger.</string>
+    <string name="refused_closed">Este collar está terminado: ya no se toca.</string>
+    <string name="refused_locked">Hilo sujeto por un cierre: termina primero el collar %1$s.</string>
+    <string name="refused_full">Este hilo está lleno.</string>
+    <string name="refused_mismatch">Una perla va sobre las de su tipo o en un hilo vacío.</string>
+    <string name="upcoming">Nivel %1$d: %2$s</string>
+    <string name="feature_lengths">hilos de distintas longitudes</string>
+    <string name="feature_hidden">perlas ocultas</string>
+    <string name="feature_clasps">hilos con cierre</string>
+
+    <!-- Pause -->
+    <string name="pause_title">Pausa</string>
+    <string name="pause_saved">Tu partida está guardada, movimiento a movimiento.</string>
+    <string name="pause_resume">Continuar</string>
+    <string name="pause_restart">Empezar de nuevo</string>
+    <string name="pause_home">Inicio</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">¡Bien enhebrado!</string>
+    <string name="win_title_1">¡Collar perfecto!</string>
+    <string name="win_title_2">¡Menuda joya!</string>
+    <string name="win_title_3">¡Cómo brilla!</string>
+    <string name="win_title_4">¡Manos de hada!</string>
+    <string name="win_title_5">¡Buen trabajo!</string>
+    <string name="win_title_6">¡Todo ordenado!</string>
+    <string name="win_title_7">¡Precioso!</string>
+    <plurals name="win_praise_3">
+        <item quantity="one">En %1$d movimiento, sin ayuda ni deshacer: perfecto.</item>
+        <item quantity="other">En %1$d movimientos, sin ayuda ni deshacer: perfecto.</item>
+    </plurals>
+    <plurals name="win_praise_2">
+        <item quantity="one">En %1$d movimiento, sin una sola pista: bien jugado.</item>
+        <item quantity="other">En %1$d movimientos, sin una sola pista: bien jugado.</item>
+    </plurals>
+    <plurals name="win_praise_1">
+        <item quantity="one">Todos los collares terminados, en %1$d movimiento y con una ayudita.</item>
+        <item quantity="other">Todos los collares terminados, en %1$d movimientos y con una ayudita.</item>
+    </plurals>
+    <string name="win_chest_open">¡Cofre abierto! El collar «%1$s» se une a tu joyero.</string>
+    <string name="win_unlock">En el próximo nivel: %1$s.</string>
+    <string name="win_continue">Continuar</string>
+
+    <!-- Échec -->
+    <string name="lost_stuck_title">¡Ni un movimiento más!</string>
+    <string name="lost_stuck_text">Ninguna perla de la punta puede ir a ningún sitio: un collar terminado ya no se mueve.</string>
+    <string name="lost_dead_title">¡Callejón sin salida!</string>
+    <string name="lost_dead_text">Las perlas aún se mueven, pero ya no hay forma de terminar todos los collares desde aquí.</string>
+    <string name="lost_undo">Deshacer el último movimiento</string>
+    <string name="lost_restart">Empezar de nuevo</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_music">Música</string>
+    <string name="settings_sfx">Efectos de sonido</string>
+    <string name="settings_haptics">Vibración</string>
+    <string name="how_title">Cómo jugar</string>
+    <string name="how_1">Toca un hilo: su perla de la punta se levanta. Toca otro hilo: se posa ahí.</string>
+    <string name="how_2">Una perla va sobre otra de su tipo (mismo color, misma forma) o en un hilo vacío.</string>
+    <string name="how_3">Un hilo que reúne todas las perlas de un tipo se convierte en un collar terminado: su cierre se cierra.</string>
+    <string name="how_4">Deshacer, las pistas y volver a empezar son gratis y sin límite.</string>
+    <string name="settings_fair">Aquí no hay anuncios obligatorios, ni vidas, ni esperas, ni cuenta. Todo se juega sin conexión.</string>
+    <string name="settings_reset">Borrar mi progreso</string>
+    <string name="settings_reset_confirm">Toca otra vez para borrarlo todo</string>
+    <string name="settings_version">Versión %1$s</string>
+
+    <!-- Écrin -->
+    <string name="album_title">Mi joyero</string>
+    <string name="album_progress">%1$d / %2$d niveles</string>
+    <string name="album_locked">Se abre en el nivel %1$d</string>
+    <string name="album_stamp_done">Collar conseguido</string>
+    <string name="album_stamp_todo">Collar por ganar</string>
+    <plurals name="album_best_streak">
+        <item quantity="one">mejor racha: %1$d día</item>
+        <item quantity="other">mejor racha: %1$d días</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="one">Y %1$d nivel ganado más allá del taller.</item>
+        <item quantity="other">Y %1$d niveles ganados más allá del taller.</item>
+    </plurals>
+    <string name="settings_language">Idioma</string>
+    <string name="language_device">Idioma del teléfono</string>
+</resources>

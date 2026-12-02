@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">वापस</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">स्तर %1$d फिर से शुरू करें</string>
+    <string name="home_daily_locked">आज का हार स्तर %1$d से</string>
+    <string name="home_daily_done">आज का हार पूरा</string>
+    <string name="home_daily_pitch">रोज़ एक हार, सबके लिए एक जैसा</string>
+    <plurals name="stars">
+        <item quantity="one">%1$d तारा</item>
+        <item quantity="other">%1$d तारे</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="one">%1$d स्तर बाद संदूक</item>
+        <item quantity="other">%1$d स्तर बाद संदूक</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">लगातार %1$d दिन</item>
+        <item quantity="other">लगातार %1$d दिन</item>
+    </plurals>
+
+    <!-- Mondes de la campagne -->
+    <string name="stage_0">अवा की कार्यशाला</string>
+    <string name="stage_1">बाज़ार</string>
+    <string name="stage_2">नदी का किनारा</string>
+    <string name="stage_3">मौसियों का आँगन</string>
+    <string name="stage_4">शादी</string>
+    <string name="stage_5">बड़ा जश्न</string>
+
+    <!-- Perles : une couleur et une forme -->
+    <string name="kind_corail">मूँगिया</string>
+    <string name="kind_indigo">नील</string>
+    <string name="kind_safran">केसरिया</string>
+    <string name="kind_menthe">पुदीना-हरा</string>
+    <string name="kind_prune">जामुनी</string>
+    <string name="kind_ciel">आसमानी</string>
+    <string name="kind_terre">मिट्टी-रंग</string>
+    <string name="shape_rond">गोल</string>
+    <string name="shape_losange">हीरा-आकार</string>
+    <string name="shape_carre">चौकोर</string>
+    <string name="shape_triangle">त्रिकोण-आकार</string>
+    <string name="shape_goutte">बूँद-आकार</string>
+    <string name="shape_hexagone">षट्कोणीय</string>
+    <string name="shape_fleur">फूल-आकार</string>
+    <string name="bead_named">%1$s %2$s</string>
+    <string name="bead_hidden">छिपा मनका</string>
+
+    <!-- Partie -->
+    <string name="game_level">स्तर %1$d</string>
+    <string name="game_daily">आज का हार</string>
+    <string name="game_hard">कठिन स्तर</string>
+    <string name="game_beyond">कार्यशाला के उस पार</string>
+    <string name="game_pause">विराम</string>
+    <string name="game_necklaces_short">हार</string>
+    <string name="game_necklaces">पूरे हार: %2$d में से %1$d</string>
+    <string name="strand_label">धागा %1$d, %3$d में से %2$d मनके</string>
+    <string name="strand_top">छोर पर: %1$s</string>
+    <string name="strand_closed">हार पूरा</string>
+    <string name="strand_locked">%1$s कुंडी से बंद</string>
+    <string name="strand_selected">मनका उठाया गया</string>
+    <string name="strand_target">यह मनका ले सकता है</string>
+    <string name="strand_advised">सुझाया गया</string>
+    <string name="tool_undo">पूर्ववत</string>
+    <string name="tool_hint">संकेत</string>
+    <string name="tool_restart">फिर खेलें</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">किसी धागे को छूकर उसका मनका उठाएँ, फिर दूसरे को छूकर वहाँ रखें।</string>
+    <string name="lesson_match">मनका अपनी ही किस्म पर रखा जाता है: वही रंग, वही आकार।</string>
+    <string name="lesson_empty">खाली धागा कोई भी मनका ले लेता है: नीचे तक पहुँचने के लिए इसका इस्तेमाल करें।</string>
+    <string name="lesson_undo">पूरा हार फिर नहीं हिलता। शक है? पूर्ववत करना मुफ़्त है।</string>
+    <string name="lesson_lengths">धागों की लंबाई अलग-अलग है: हार को काफ़ी लंबा धागा चाहिए।</string>
+    <string name="lesson_hidden">स्लेटी मनके छिपे हैं: छोर पर पहुँचते ही दिख जाते हैं।</string>
+    <string name="lesson_clasps">कुंडी वाला धागा तब खुलता है जब उसके निशान वाला हार पूरा हो जाए।</string>
+    <string name="hint_close">यह %1$s मनका रखें: इसका हार पूरा हो जाएगा।</string>
+    <string name="hint_unlock">%1$s हार पूरा करें: एक कुंडी खुल जाएगी।</string>
+    <string name="hint_stack">यह %1$s मनका इसकी बहनों पर रखें।</string>
+    <string name="hint_park">यह %1$s मनका एक तरफ़ रखें: यह नीचे वालों को रोक रहा है।</string>
+    <string name="hint_park_under">यह %1$s मनका एक तरफ़ रखें: इसके नीचे एक %2$s मनका छिपा है।</string>
+    <string name="hint_none">यहाँ सुझाने को कुछ नहीं: आप ही चुनें।</string>
+    <string name="dead_end">यहाँ से सारे हार पूरे करना अब मुमकिन नहीं। एक चाल पूर्ववत करें!</string>
+    <string name="refused_empty">यह धागा खाली है: उठाने को कुछ नहीं।</string>
+    <string name="refused_closed">यह हार पूरा हो चुका है: अब इसे नहीं छूते।</string>
+    <string name="refused_locked">धागा कुंडी से बंद है: पहले %1$s हार पूरा करें।</string>
+    <string name="refused_full">यह धागा भरा हुआ है।</string>
+    <string name="refused_mismatch">मनका अपनी किस्म पर या खाली धागे पर ही जाता है।</string>
+    <string name="upcoming">स्तर %1$d: %2$s</string>
+    <string name="feature_lengths">अलग-अलग लंबाई के धागे</string>
+    <string name="feature_hidden">छिपे मनके</string>
+    <string name="feature_clasps">कुंडी वाले धागे</string>
+
+    <!-- Pause -->
+    <string name="pause_title">विराम</string>
+    <string name="pause_saved">आपका खेल सहेजा गया है, चाल-दर-चाल।</string>
+    <string name="pause_resume">जारी रखें</string>
+    <string name="pause_restart">फिर से शुरू करें</string>
+    <string name="pause_home">मुख्य पृष्ठ</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">खूब पिरोया!</string>
+    <string name="win_title_1">एकदम सही हार!</string>
+    <string name="win_title_2">क्या गहना है!</string>
+    <string name="win_title_3">कितना चमक रहा है!</string>
+    <string name="win_title_4">जादुई उँगलियाँ!</string>
+    <string name="win_title_5">सुंदर काम!</string>
+    <string name="win_title_6">सब छँट गया!</string>
+    <string name="win_title_7">शानदार!</string>
+    <plurals name="win_praise_3">
+        <item quantity="one">%1$d चाल में, बिना मदद और बिना पूर्ववत: एकदम सही।</item>
+        <item quantity="other">%1$d चालों में, बिना मदद और बिना पूर्ववत: एकदम सही।</item>
+    </plurals>
+    <plurals name="win_praise_2">
+        <item quantity="one">%1$d चाल में, एक भी संकेत के बिना: बहुत खूब।</item>
+        <item quantity="other">%1$d चालों में, एक भी संकेत के बिना: बहुत खूब।</item>
+    </plurals>
+    <plurals name="win_praise_1">
+        <item quantity="one">सारे हार पूरे, %1$d चाल में और थोड़ी मदद के साथ।</item>
+        <item quantity="other">सारे हार पूरे, %1$d चालों में और थोड़ी मदद के साथ।</item>
+    </plurals>
+    <string name="win_chest_open">संदूक खुल गया! हार “%1$s” आपकी गहनों की डिबिया में जुड़ गया।</string>
+    <string name="win_unlock">अगले स्तर में: %1$s।</string>
+    <string name="win_continue">आगे बढ़ें</string>
+
+    <!-- Échec -->
+    <string name="lost_stuck_title">कोई चाल नहीं बची!</string>
+    <string name="lost_stuck_text">छोर का कोई भी मनका कहीं नहीं जा सकता: पूरा हार फिर नहीं हिलता।</string>
+    <string name="lost_dead_title">बंद गली!</string>
+    <string name="lost_dead_text">मनके अब भी हिल सकते हैं, पर यहाँ से सारे हार पूरे करना मुमकिन नहीं।</string>
+    <string name="lost_undo">पिछली चाल पूर्ववत करें</string>
+    <string name="lost_restart">फिर से शुरू करें</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_music">संगीत</string>
+    <string name="settings_sfx">ध्वनि प्रभाव</string>
+    <string name="settings_haptics">कंपन</string>
+    <string name="how_title">कैसे खेलें</string>
+    <string name="how_1">किसी धागे को छुएँ: छोर का मनका उठ जाता है। दूसरे धागे को छुएँ: मनका वहाँ रख दिया जाता है।</string>
+    <string name="how_2">मनका अपनी किस्म के मनके पर (वही रंग, वही आकार) या खाली धागे पर रखा जाता है।</string>
+    <string name="how_3">जिस धागे पर किसी किस्म के सारे मनके आ जाएँ, वह पूरा हार बन जाता है: उसकी कुंडी बंद हो जाती है।</string>
+    <string name="how_4">पूर्ववत, संकेत और फिर से शुरू करना मुफ़्त और असीमित हैं।</string>
+    <string name="settings_fair">यहाँ न ज़बरदस्ती के विज्ञापन, न जीवन, न इंतज़ार, न खाता। सब कुछ बिना इंटरनेट के चलता है।</string>
+    <string name="settings_reset">मेरी प्रगति मिटाएँ</string>
+    <string name="settings_reset_confirm">सब मिटाने के लिए फिर से छुएँ</string>
+    <string name="settings_version">संस्करण %1$s</string>
+
+    <!-- Écrin -->
+    <string name="album_title">मेरी गहनों की डिबिया</string>
+    <string name="album_progress">%1$d / %2$d स्तर</string>
+    <string name="album_locked">स्तर %1$d पर खुलेगा</string>
+    <string name="album_stamp_done">हार मिला</string>
+    <string name="album_stamp_todo">हार जीतना है</string>
+    <plurals name="album_best_streak">
+        <item quantity="one">सबसे लंबा सिलसिला: %1$d दिन</item>
+        <item quantity="other">सबसे लंबा सिलसिला: %1$d दिन</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="one">और कार्यशाला के उस पार %1$d स्तर जीता।</item>
+        <item quantity="other">और कार्यशाला के उस पार %1$d स्तर जीते।</item>
+    </plurals>
+    <string name="settings_language">भाषा</string>
+    <string name="language_device">फ़ोन की भाषा</string>
+</resources>

@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="back">ফিরে যান</string>
+
+    <!-- Accueil -->
+    <string name="home_resume">লেভেল %1$d আবার শুরু করুন</string>
+    <string name="home_daily_locked">আজকের মালা লেভেল %1$d থেকে</string>
+    <string name="home_daily_done">আজকের মালা সম্পূর্ণ</string>
+    <string name="home_daily_pitch">দিনে একটি মালা, সবার জন্য একই</string>
+    <plurals name="stars">
+        <item quantity="one">%1$dটি তারা</item>
+        <item quantity="other">%1$dটি তারা</item>
+    </plurals>
+    <plurals name="chest_in">
+        <item quantity="one">%1$dটি লেভেল পরে সিন্দুক</item>
+        <item quantity="other">%1$dটি লেভেল পরে সিন্দুক</item>
+    </plurals>
+    <plurals name="streak">
+        <item quantity="one">টানা %1$d দিন</item>
+        <item quantity="other">টানা %1$d দিন</item>
+    </plurals>
+
+    <!-- Mondes de la campagne -->
+    <string name="stage_0">আওয়ার কারখানা</string>
+    <string name="stage_1">হাট</string>
+    <string name="stage_2">নদীর পাড়</string>
+    <string name="stage_3">মাসিদের উঠোন</string>
+    <string name="stage_4">বিয়েবাড়ি</string>
+    <string name="stage_5">বড় উৎসব</string>
+
+    <!-- Perles : une couleur et une forme -->
+    <string name="kind_corail">প্রবাল-রঙা</string>
+    <string name="kind_indigo">নীল</string>
+    <string name="kind_safran">জাফরানি</string>
+    <string name="kind_menthe">পুদিনা-সবুজ</string>
+    <string name="kind_prune">বেগুনি</string>
+    <string name="kind_ciel">আকাশি</string>
+    <string name="kind_terre">মেটে</string>
+    <string name="shape_rond">গোল</string>
+    <string name="shape_losange">হীরা-আকৃতির</string>
+    <string name="shape_carre">চৌকো</string>
+    <string name="shape_triangle">তিনকোনা</string>
+    <string name="shape_goutte">ফোঁটা-আকৃতির</string>
+    <string name="shape_hexagone">ছয়কোনা</string>
+    <string name="shape_fleur">ফুল-আকৃতির</string>
+    <string name="bead_named">%1$s %2$s</string>
+    <string name="bead_hidden">লুকোনো পুঁতি</string>
+
+    <!-- Partie -->
+    <string name="game_level">লেভেল %1$d</string>
+    <string name="game_daily">আজকের মালা</string>
+    <string name="game_hard">কঠিন লেভেল</string>
+    <string name="game_beyond">কারখানার ওপারে</string>
+    <string name="game_pause">বিরতি</string>
+    <string name="game_necklaces_short">মালা</string>
+    <string name="game_necklaces">সম্পূর্ণ মালা: %2$dটির মধ্যে %1$dটি</string>
+    <string name="strand_label">সুতো %1$d, %3$dটির মধ্যে %2$dটি পুঁতি</string>
+    <string name="strand_top">প্রান্তে: %1$s</string>
+    <string name="strand_closed">মালা সম্পূর্ণ</string>
+    <string name="strand_locked">%1$s আংটায় আটকানো</string>
+    <string name="strand_selected">পুঁতি তোলা হয়েছে</string>
+    <string name="strand_target">পুঁতিটি নিতে পারে</string>
+    <string name="strand_advised">প্রস্তাবিত</string>
+    <string name="tool_undo">পূর্বাবস্থা</string>
+    <string name="tool_hint">সংকেত</string>
+    <string name="tool_restart">আবার খেলুন</string>
+
+    <!-- Bandeau de conseil -->
+    <string name="lesson_tap">একটি সুতো ছুঁয়ে তার পুঁতি তুলুন, তারপর আরেকটি ছুঁয়ে সেখানে রাখুন।</string>
+    <string name="lesson_match">পুঁতি বসে নিজের জাতের ওপর: একই রং, একই আকার।</string>
+    <string name="lesson_empty">খালি সুতো যেকোনো পুঁতি নেয়: নিচ অবধি পৌঁছাতে এটি কাজে লাগান।</string>
+    <string name="lesson_undo">সম্পূর্ণ মালা আর নড়ে না। সন্দেহ? পূর্বাবস্থায় ফেরানো বিনামূল্যে।</string>
+    <string name="lesson_lengths">সুতোগুলো নানা দৈর্ঘ্যের: মালার জন্য যথেষ্ট লম্বা সুতো চাই।</string>
+    <string name="lesson_hidden">ধূসর পুঁতিগুলো লুকোনো: প্রান্তে পৌঁছালে নিজেদের দেখায়।</string>
+    <string name="lesson_clasps">আংটা-ওয়ালা সুতো খোলে, যখন তার চিহ্নের মালাটি সম্পূর্ণ হয়।</string>
+    <string name="hint_close">এই %1$s পুঁতিটি রাখুন: এর মালা সম্পূর্ণ হবে।</string>
+    <string name="hint_unlock">%1$s মালাটি সম্পূর্ণ করুন: একটি আংটা খুলে যাবে।</string>
+    <string name="hint_stack">এই %1$s পুঁতিটি তার বোনেদের ওপর রাখুন।</string>
+    <string name="hint_park">এই %1$s পুঁতিটি সরিয়ে রাখুন: এটি নিচেরগুলোকে আটকে রেখেছে।</string>
+    <string name="hint_park_under">এই %1$s পুঁতিটি সরিয়ে রাখুন: এর নিচে একটি %2$s পুঁতি লুকিয়ে আছে।</string>
+    <string name="hint_none">এখানে বলার মতো কিছু নেই: আপনিই বেছে নিন।</string>
+    <string name="dead_end">এখান থেকে আর সব মালা সম্পূর্ণ করা সম্ভব নয়। একটি চাল ফিরিয়ে নিন!</string>
+    <string name="refused_empty">এই সুতো খালি: নেওয়ার মতো কিছু নেই।</string>
+    <string name="refused_closed">এই মালা সম্পূর্ণ: এতে আর হাত দেওয়া যায় না।</string>
+    <string name="refused_locked">সুতোটি আংটায় আটকানো: আগে %1$s মালাটি সম্পূর্ণ করুন।</string>
+    <string name="refused_full">এই সুতো ভরে গেছে।</string>
+    <string name="refused_mismatch">পুঁতি যায় নিজের জাতের ওপর, অথবা খালি সুতোয়।</string>
+    <string name="upcoming">লেভেল %1$d: %2$s</string>
+    <string name="feature_lengths">নানা দৈর্ঘ্যের সুতো</string>
+    <string name="feature_hidden">লুকোনো পুঁতি</string>
+    <string name="feature_clasps">আংটা-ওয়ালা সুতো</string>
+
+    <!-- Pause -->
+    <string name="pause_title">বিরতি</string>
+    <string name="pause_saved">আপনার খেলা সংরক্ষিত, চাল ধরে ধরে।</string>
+    <string name="pause_resume">চালিয়ে যান</string>
+    <string name="pause_restart">নতুন করে শুরু</string>
+    <string name="pause_home">প্রধান পাতা</string>
+
+    <!-- Victoire -->
+    <string name="win_title_0">চমৎকার গাঁথা!</string>
+    <string name="win_title_1">নিখুঁত মালা!</string>
+    <string name="win_title_2">কী অলংকার!</string>
+    <string name="win_title_3">ঝলমল করছে!</string>
+    <string name="win_title_4">জাদুর আঙুল!</string>
+    <string name="win_title_5">সুন্দর কাজ!</string>
+    <string name="win_title_6">সব গোছানো!</string>
+    <string name="win_title_7">অপূর্ব!</string>
+    <plurals name="win_praise_3">
+        <item quantity="one">%1$dটি চালে, কোনো সাহায্য বা পূর্বাবস্থা ছাড়া: নিখুঁত।</item>
+        <item quantity="other">%1$dটি চালে, কোনো সাহায্য বা পূর্বাবস্থা ছাড়া: নিখুঁত।</item>
+    </plurals>
+    <plurals name="win_praise_2">
+        <item quantity="one">%1$dটি চালে, একটিও সংকেত ছাড়া: দারুণ খেলেছেন।</item>
+        <item quantity="other">%1$dটি চালে, একটিও সংকেত ছাড়া: দারুণ খেলেছেন।</item>
+    </plurals>
+    <plurals name="win_praise_1">
+        <item quantity="one">সব মালা সম্পূর্ণ, %1$dটি চালে আর একটু সাহায্য নিয়ে।</item>
+        <item quantity="other">সব মালা সম্পূর্ণ, %1$dটি চালে আর একটু সাহায্য নিয়ে।</item>
+    </plurals>
+    <string name="win_chest_open">সিন্দুক খুলেছে! “%1$s” মালাটি আপনার গয়নার বাক্সে যুক্ত হলো।</string>
+    <string name="win_unlock">পরের লেভেলে: %1$s।</string>
+    <string name="win_continue">এগিয়ে যান</string>
+
+    <!-- Échec -->
+    <string name="lost_stuck_title">আর কোনো চাল নেই!</string>
+    <string name="lost_stuck_text">প্রান্তের কোনো পুঁতিই কোথাও যেতে পারে না: সম্পূর্ণ মালা আর নড়ে না।</string>
+    <string name="lost_dead_title">কানাগলি!</string>
+    <string name="lost_dead_text">পুঁতি এখনো নড়ে, কিন্তু এখান থেকে আর সব মালা সম্পূর্ণ করা সম্ভব নয়।</string>
+    <string name="lost_undo">শেষ চাল ফিরিয়ে নিন</string>
+    <string name="lost_restart">আবার শুরু করুন</string>
+
+    <!-- Réglages -->
+    <string name="settings_title">সেটিংস</string>
+    <string name="settings_music">সংগীত</string>
+    <string name="settings_sfx">শব্দ প্রভাব</string>
+    <string name="settings_haptics">কম্পন</string>
+    <string name="how_title">কীভাবে খেলবেন</string>
+    <string name="how_1">একটি সুতো ছুঁয়ে দিন: প্রান্তের পুঁতি উঠে আসে। আরেকটি সুতো ছুঁয়ে দিন: পুঁতিটি সেখানে বসে।</string>
+    <string name="how_2">পুঁতি বসে নিজের জাতের পুঁতির ওপর (একই রং, একই আকার) অথবা খালি সুতোয়।</string>
+    <string name="how_3">যে সুতোয় এক জাতের সব পুঁতি জমে, সেটি সম্পূর্ণ মালা হয়ে যায়: তার আংটা বন্ধ হয়।</string>
+    <string name="how_4">পূর্বাবস্থা, সংকেত আর আবার শুরু বিনামূল্যে ও সীমাহীন।</string>
+    <string name="settings_fair">এখানে জোর করে বিজ্ঞাপন নেই, জীবন নেই, অপেক্ষা নেই, অ্যাকাউন্ট নেই। সবকিছু অফলাইনে চলে।</string>
+    <string name="settings_reset">আমার অগ্রগতি মুছুন</string>
+    <string name="settings_reset_confirm">সব মুছতে আবার ছুঁয়ে দিন</string>
+    <string name="settings_version">সংস্করণ %1$s</string>
+
+    <!-- Écrin -->
+    <string name="album_title">আমার গয়নার বাক্স</string>
+    <string name="album_progress">%1$d / %2$d লেভেল</string>
+    <string name="album_locked">লেভেল %1$d-এ খুলবে</string>
+    <string name="album_stamp_done">মালা পাওয়া গেছে</string>
+    <string name="album_stamp_todo">মালা জিততে বাকি</string>
+    <plurals name="album_best_streak">
+        <item quantity="one">সেরা ধারাবাহিকতা: %1$d দিন</item>
+        <item quantity="other">সেরা ধারাবাহিকতা: %1$d দিন</item>
+    </plurals>
+    <plurals name="album_beyond">
+        <item quantity="one">আর কারখানার ওপারে %1$dটি লেভেল জেতা হয়েছে।</item>
+        <item quantity="other">আর কারখানার ওপারে %1$dটি লেভেল জেতা হয়েছে।</item>
+    </plurals>
+    <string name="settings_language">ভাষা</string>
+    <string name="language_device">ফোনের ভাষা</string>
+</resources>
